@@ -218,6 +218,7 @@
   }
   .reset-btn:active { transform: scale(.97); }
   .foot { font-size: 12px; color: var(--faint); line-height: 1.55; text-align: center; padding: 4px 8px 0; margin: 0; }
+  .hero-disclaimer { margin: 0 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
   @media (min-width: 680px) {
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   }
@@ -291,6 +292,7 @@
   .affiliate-card .cta { font-size: 13px; font-weight: 700; color: var(--blue); margin-top: auto; }
   .affiliate-card.is-placeholder .cta { color: var(--faint); }
   .affiliate-empty { margin: 0; font-size: 13px; color: var(--quiet); }
+  .affiliate-thirdparty { margin: 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
 
   /* FAQ */
   .faq-list { display: flex; flex-direction: column; gap: 8px; }
@@ -459,6 +461,8 @@
     </div>
   </section>
 
+  <p class="hero-disclaimer" id="hero-disclaimer">본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.</p>
+
   <section class="card">
     <h2 class="card-title">내 조건</h2>
     <div class="grid-2">
@@ -619,6 +623,7 @@
     <div class="notice" id="cap-notice">
       예상 <strong>결정세액</strong>이 작으면 공제를 끝까지 못 받을 수 있어요. 큰 금액 입금 전 국세청 홈택스 <strong>연말정산 미리보기</strong>에서 확인하세요.
     </div>
+    <p class="hero-disclaimer" id="notice-disclaimer">본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.</p>
     <button type="button" class="reset-btn" id="reset-btn">입력값 모두 지우기</button>
   </section>
 
@@ -673,13 +678,14 @@
     <!-- 필수 고지 배너: 제휴 슬롯 영역 바로 위 (문구를 지우거나 약화하지 마세요) -->
     <div class="affiliate-disclosure" id="affiliate-disclosure" role="note">
       <span class="ico" aria-hidden="true">i</span>
-      <span id="affiliate-disclosure-text">이 영역에는 제휴 링크가 포함되어 있으며, 이용 시 일정 수수료를 제공받을 수 있습니다.</span>
+      <span id="affiliate-disclosure-text">이 영역의 제휴 링크를 통해 상품을 구매하거나 서비스를 신청하면, 이 사이트 운영자는 해당 사업자로부터 수수료를 지급받습니다.</span>
     </div>
     <div class="affiliate-section-head">
       <h2 class="card-title" id="affiliate-title">연말정산에 도움 되는 제휴 서비스</h2>
-      <p class="affiliate-section-sub">아래 카드의 링크는 제휴(수수료) 링크일 수 있습니다. 계산 결과와 무관하게 정리한 정보입니다.</p>
+      <p class="affiliate-section-sub">아래 카드의 링크는 사이트 운영자가 수수료를 지급받는 제휴 링크입니다. 계산 결과와 무관하게 정리한 정보입니다.</p>
     </div>
     <div class="affiliate-slots" id="affiliate-slots"></div>
+    <p class="affiliate-thirdparty" id="affiliate-thirdparty">제휴 링크로 이동한 외부 사이트의 상품·서비스 계약·결제·분쟁은 해당 사업자의 책임이며, 운영자는 거래 당사자가 아닙니다.</p>
   </section>
 
   <!-- FAQ (화면에 보이는 문답 = 위 FAQPage JSON-LD) -->
@@ -714,7 +720,9 @@
   </section>
 
   <p class="foot">2026년 귀속 세법 기준 참고용 계산기입니다. 실제 환급액은 산출세액·다른 공제 내역에 따라 달라지며, 12/31은 금융사별 마감 시각이 빠르므로 12/30 오전까지 입금을 권장합니다. (예수금 입금만 해도 인정)</p>
-  <p class="foot">세무 상담·신고 대행이 아니며, 특정 금융상품을 추천하지 않습니다. 입력값은 이 브라우저(기기)에만 저장됩니다.</p>
+  <p class="foot">본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.</p>
+  <p class="foot">세무 상담·신고 대행이 아니며, 특정 금융상품을 추천·판매·중개하지 않습니다. 이 페이지의 제휴 영역은 운영자가 수수료를 지급받는 제휴 링크이며, 제휴 상품·서비스는 계산 결과와 무관합니다. 입력값은 이 브라우저(기기)에만 저장됩니다.</p>
+  <p class="foot">제휴 링크로 이동한 외부 사이트의 상품·서비스 계약·결제·분쟁은 해당 사업자의 책임이며, 운영자는 거래 당사자가 아닙니다.</p>
 </div>
 
 <!-- 절세 리포트 화면 -->
@@ -731,7 +739,7 @@
         <button type="button" class="action-btn" id="report-copy">요약 복사</button>
         <button type="button" class="action-btn primary" id="report-share">공유하기</button>
       </div>
-      <p class="foot">2026년 귀속 세법 기준 참고용 리포트입니다. 실제 환급액은 산출세액·다른 공제 내역에 따라 달라지며, 세무 상담이 아닙니다.</p>
+      <p class="foot">2026년 귀속 세법 기준 참고용 리포트입니다. 본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.</p>
     </div>
   </div>
 </div>
