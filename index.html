@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SEO · 공유(OG) 메타 — 배포 도메인(GitHub Pages) 기준으로 설정 완료 (2026-12-26)
+     배포 주소: https://muncheol1017.github.io/year-calc/
+     (canonical · og:url · og:image · twitter:image · JSON-LD url/image · robots.txt · sitemap.xml 모두 같은 주소)
+     ════════════════════════════════════════════════════════════════════════ -->
+<title>연말정산 막차 계산기 | 2026 연금저축·IRP 세액공제 한도 계산</title>
+<meta name="description" content="2026년 연말정산 막차, 12월 30일 전에 채울 금액을 한눈에. 연금저축 600만·IRP 합산 900만·ISA 전환 300만·고향사랑기부금·주택청약·자녀·혼인·출산 세액공제와 소득공제를 입력 즉시 계산하는 무료 참고용 계산기입니다.">
+<meta name="keywords" content="연말정산,연말정산계산기,연말정산 막차,연금저축,IRP,세액공제,환급금,연말정산미리보기,고향사랑기부제,주택청약,ISA,자녀세액공제,혼인세액공제">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#121A2B">
+<link rel="canonical" href="https://muncheol1017.github.io/year-calc/">
+<link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="연말정산 막차 계산기">
+<meta property="og:title" content="연말정산 막차 계산기 | 2026 연금저축·IRP 세액공제 한도 계산">
+<meta property="og:description" content="12월 30일 전, 채울 금액 한눈에. 연금저축·IRP 900만 한도와 ISA 전환·고향사랑기부금·주택청약·가족 세액공제를 입력 즉시 계산합니다.">
+<meta property="og:url" content="https://muncheol1017.github.io/year-calc/">
+<meta property="og:image" content="https://muncheol1017.github.io/year-calc/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="연말정산 막차 계산기 — 12월 30일 전, 채울 금액 한눈에">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="연말정산 막차 계산기 | 2026 연금저축·IRP 세액공제 한도 계산">
+<meta name="twitter:description" content="12월 30일 전, 채울 금액 한눈에. 연금저축·IRP 900만 한도와 ISA 전환·고향사랑기부금·주택청약·가족 세액공제를 입력 즉시 계산합니다.">
+<meta name="twitter:image" content="https://muncheol1017.github.io/year-calc/assets/og-image.png">
+
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #EEF1F4;
+    --text: #111214;
+    --quiet: #636870;
+    --faint: #98A0AA;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --hero: #121A2B;
+    --hero-sub: rgba(255,255,255,.78);
+    --hero-fill: rgba(255,255,255,.14);
+    --blue: #2563EB;
+    --green: #0B875B;
+    --amber: #D97706;
+    --red: #C62828;
+    --green-bg: #E7F6EF;
+    --amber-bg: #FFF4E5;
+    --red-bg: #FDECEC;
+    --blue-bg: rgba(37,99,235,.10);
+    --line: #E3E7EC;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255,255,255,.09);
+      --text: #F4F5F7;
+      --quiet: #B0B6C2;
+      --faint: #7A8290;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --hero: #0F172A;
+      --hero-sub: rgba(255,255,255,.80);
+      --hero-fill: rgba(255,255,255,.14);
+      --blue: #3B82F6;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --green-bg: rgba(16,185,129,.16);
+      --amber-bg: rgba(245,158,11,.16);
+      --red-bg: rgba(239,68,68,.16);
+      --blue-bg: rgba(59,130,246,.16);
+      --line: rgba(255,255,255,.12);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.5;
+  }
+  body.no-scroll { overflow: hidden; }
+  a { color: inherit; }
+  .wrap {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header.top {
+    padding: 4px 2px 2px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .deadline-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber);
+    background: var(--amber-bg);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lead {
+    margin: -6px 2px 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+  .hero {
+    background: var(--hero);
+    color: #fff;
+    border-radius: 22px;
+    padding: 20px;
+  }
+  .hero-label { font-size: 13px; color: var(--hero-sub); margin: 0 0 6px; }
+  .hero-num { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 0; }
+  .hero-num .unit { font-size: 20px; font-weight: 600; color: var(--hero-sub); margin-left: 3px; }
+  .gauge {
+    position: relative;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--fill);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .gauge.hero-gauge { margin-top: 16px; height: 40px; background: rgba(255,255,255,.16); }
+  .gauge-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: var(--blue);
+    transition: width 240ms ease-out, background-color 220ms ease-out;
+  }
+  .gauge-fill.done { background: var(--green); }
+  .gauge-fill.warn { background: var(--amber); }
+  .gauge-fill.over { background: var(--red); }
+  .gauge-text {
+    position: relative; z-index: 1; width: 100%; padding: 0 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+  .gauge.hero-gauge .gauge-text { color: #fff; font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .gauge-text.on-color { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+  .hero-grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero-stat { background: var(--hero-fill); border-radius: 14px; padding: 12px 14px; }
+  .hero-stat .k { font-size: 12px; color: var(--hero-sub); margin-bottom: 4px; }
+  .hero-stat .v { font-size: 19px; font-weight: 800; color: #fff; }
+  .card { background: var(--card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .seg-row { display: flex; flex-direction: column; gap: 8px; }
+  .seg-label { font-size: 13px; font-weight: 600; color: var(--quiet); display: flex; justify-content: space-between; gap: 8px; }
+  .seg-label .sub { font-size: 12px; font-weight: 500; color: var(--faint); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--fill); padding: 4px; border-radius: 14px; }
+  .seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .seg button {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 6px;
+    border-radius: 10px; cursor: pointer; transition: transform 120ms ease-out, background-color 150ms ease-out;
+  }
+  .seg button.active { background: var(--key); color: var(--on-key); }
+  .seg button:active { transform: scale(.97); }
+  .item { display: flex; flex-direction: column; gap: 8px; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .item-name { font-size: 15px; font-weight: 700; }
+  .cap-badge { font-size: 13px; font-weight: 800; color: var(--blue); background: var(--blue-bg); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .cap-badge.done { color: var(--green); background: var(--green-bg); }
+  .input-wrap { display: flex; align-items: center; background: var(--fill); border-radius: 12px; padding: 0 14px; min-height: 48px; }
+  .input-wrap:focus-within { outline: 2px solid var(--key); outline-offset: -2px; }
+  .input-wrap input {
+    appearance: none; border: 0; background: transparent; color: var(--text);
+    font: inherit; font-size: 18px; font-weight: 700; width: 100%; min-width: 0; padding: 10px 0; text-align: right;
+  }
+  .input-wrap input:focus { outline: none; }
+  .input-wrap .suffix { font-size: 14px; color: var(--quiet); margin-left: 6px; flex-shrink: 0; }
+  .item-hint { font-size: 12px; color: var(--quiet); display: flex; justify-content: space-between; gap: 8px; }
+  .item.disabled { opacity: .46; }
+  .rec-list { display: flex; flex-direction: column; gap: 10px; }
+  .rec-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--fill); }
+  .rec-row .l { display: flex; flex-direction: column; gap: 2px; }
+  .rec-row .l .t { font-size: 14px; font-weight: 700; }
+  .rec-row .l .s { font-size: 12px; color: var(--quiet); }
+  .rec-row .r { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .rec-row.good .r { color: var(--green); }
+  .notice { border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5; background: var(--amber-bg); color: var(--amber); font-weight: 500; }
+  .notice.danger { background: var(--red-bg); color: var(--red); }
+  .notice.ok { background: var(--green-bg); color: var(--green); }
+  .reset-btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--quiet);
+    font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; border-radius: 12px; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .reset-btn:active { transform: scale(.97); }
+  .foot { font-size: 12px; color: var(--faint); line-height: 1.55; text-align: center; padding: 4px 8px 0; margin: 0; }
+  @media (min-width: 680px) {
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  }
+
+  /* 절세 리포트 카드 (웹 버전은 무료) */
+  .report-card { gap: 12px; }
+  .report-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .report-pill { font-size: 11px; font-weight: 700; color: var(--blue); background: var(--blue-bg); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .report-desc { margin: 0; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+  .report-open-btn {
+    appearance: none; border: 0; width: 100%; min-height: 52px; padding: 12px 16px; border-radius: 14px;
+    background: var(--key); color: var(--on-key); font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+    cursor: pointer; transition: transform 120ms ease-out;
+  }
+  .report-open-btn:active { transform: scale(.98); }
+
+  /* 도움 받을 곳 */
+  .help-list { display: flex; flex-direction: column; gap: 8px; }
+  .help-link {
+    text-decoration: none; background: var(--fill); border-radius: 14px; padding: 12px 14px; min-height: 52px;
+    display: flex; flex-direction: column; gap: 2px; color: var(--text);
+  }
+  .help-link:active { transform: scale(.985); }
+  .help-link .t { font-size: 14px; font-weight: 700; }
+  .help-link .s { font-size: 12px; color: var(--quiet); }
+  .help-foot { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+
+  /* 2026 기준 표 */
+  .rules { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rules th, .rules td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rules th { width: 40%; font-weight: 700; color: var(--text); }
+  .rules td { color: var(--quiet); }
+  .rules tr:last-child th, .rules tr:last-child td { border-bottom: 0; }
+  .caption { margin: 0; font-size: 12px; color: var(--faint); line-height: 1.5; }
+
+  /* ── 제휴(CPA·CPS) 영역 ── */
+  .affiliate-wrap { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  /* 필수 고지 배너 — 제휴 슬롯 영역 바로 위 (표시광고법·공정위 추천보증 심사지침) */
+  .affiliate-disclosure {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--amber-bg); color: var(--amber);
+    border: 1px solid rgba(217,119,6,.35);
+    border-radius: 14px; padding: 12px 14px;
+    font-size: 13px; font-weight: 600; line-height: 1.5;
+  }
+  .affiliate-disclosure .ico {
+    flex: 0 0 auto; width: 20px; height: 20px; border-radius: 999px; background: var(--amber); color: #fff;
+    font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .affiliate-section-head { display: flex; flex-direction: column; gap: 4px; }
+  .affiliate-section-sub { margin: 0; font-size: 12px; color: var(--faint); }
+  .affiliate-slots { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 680px) { .affiliate-slots { grid-template-columns: repeat(3, 1fr); } }
+  .affiliate-card {
+    background: var(--card); border-radius: 18px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--text);
+    border: 1px solid var(--line);
+    transition: transform 120ms ease-out;
+  }
+  a.affiliate-card:active { transform: scale(.985); }
+  .affiliate-card.is-placeholder { border-style: dashed; opacity: .72; }
+  .affiliate-card .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .affiliate-card .cat { font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .affiliate-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    color: var(--quiet); background: var(--fill);
+  }
+  a.affiliate-card .affiliate-badge { color: var(--blue); background: var(--blue-bg); }
+  .affiliate-card .title { font-size: 15px; font-weight: 800; line-height: 1.4; }
+  .affiliate-card .desc { margin: 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .affiliate-card .cta { font-size: 13px; font-weight: 700; color: var(--blue); margin-top: auto; }
+  .affiliate-card.is-placeholder .cta { color: var(--faint); }
+  .affiliate-empty { margin: 0; font-size: 13px; color: var(--quiet); }
+
+  /* FAQ */
+  .faq-list { display: flex; flex-direction: column; gap: 8px; }
+  .faq-item { background: var(--fill); border-radius: 14px; padding: 0 14px; }
+  .faq-item summary {
+    cursor: pointer; list-style: none; font-size: 14px; font-weight: 700; padding: 13px 0;
+    display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; font-size: 18px; font-weight: 600; color: var(--faint); flex: 0 0 auto; }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-item p { margin: 0; padding: 0 0 14px; font-size: 13px; line-height: 1.65; color: var(--quiet); }
+
+  /* 절세 리포트 화면 */
+  .report-screen { position: fixed; inset: 0; z-index: 100; background: var(--ground); display: flex; flex-direction: column; }
+  .report-topbar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--ground); border-bottom: 1px solid var(--fill);
+  }
+  .report-back {
+    appearance: none; border: 0; background: transparent; color: var(--text); font: inherit;
+    font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 10px; border-radius: 10px; cursor: pointer;
+  }
+  .report-screen-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .report-topbar-space { width: 64px; }
+  .report-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .report-wrap { padding-top: 14px; }
+  #report-body { display: flex; flex-direction: column; gap: 14px; }
+  .rp-summary { background: var(--hero); color: #fff; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .rp-summary .k { font-size: 13px; color: var(--hero-sub); margin: 0 0 4px; }
+  .rp-summary .big { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 0; }
+  .rp-summary .big .unit { font-size: 18px; font-weight: 600; color: var(--hero-sub); margin-left: 3px; }
+  .rp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rp-stat { background: var(--hero-fill); border-radius: 14px; padding: 12px 14px; }
+  .rp-stat.wide { grid-column: 1 / -1; }
+  .rp-stat .k { font-size: 12px; color: var(--hero-sub); margin-bottom: 4px; }
+  .rp-stat .v { font-size: 18px; font-weight: 800; color: #fff; }
+  .rp-stat .s { font-size: 11px; color: var(--hero-sub); margin-top: 4px; line-height: 1.4; }
+  .rp-card { background: var(--card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .rp-breakdown { display: flex; flex-direction: column; gap: 8px; }
+  .rp-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 13px; }
+  .rp-line .l { color: var(--quiet); line-height: 1.45; }
+  .rp-line .l b { color: var(--text); font-weight: 700; }
+  .rp-line .r { font-weight: 800; white-space: nowrap; }
+  .rp-step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--fill); }
+  .rp-step .num {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 999px; background: var(--key); color: var(--on-key);
+    font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .rp-step.done .num { background: var(--green); color: #fff; }
+  .rp-step .body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rp-step .t { font-size: 14px; font-weight: 700; }
+  .rp-step .d { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .rp-step .v { font-size: 14px; font-weight: 800; white-space: nowrap; align-self: flex-start; }
+  .rp-step.done .v { color: var(--green); }
+  .rp-check-list { display: flex; flex-direction: column; gap: 8px; }
+  .rp-check {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--fill); font-size: 13px; font-weight: 600; line-height: 1.45; cursor: pointer;
+  }
+  .rp-check input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+  .rp-check.checked { color: var(--quiet); text-decoration: line-through; }
+  .rp-disclaimer { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+  .report-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .action-btn {
+    appearance: none; border: 0; min-height: 50px; border-radius: 14px; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .action-btn.primary { background: var(--key); color: var(--on-key); }
+  .action-btn:active { transform: scale(.98); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px); background: var(--key); color: var(--on-key);
+    font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 200; max-width: calc(100% - 40px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+
+<!-- 구조화 데이터 (JSON-LD) — 화면에 보이는 FAQ 문답과 같은 내용 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "연말정산 막차 계산기",
+      "url": "https://muncheol1017.github.io/year-calc/",
+      "description": "2026년 연말정산 세액공제·소득공제 한도(연금저축 600만·IRP 합산 900만·ISA 전환 300만·고향사랑기부금·주택청약·자녀·혼인·출산)를 입력 즉시 계산하는 무료 참고용 계산기.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "image": "https://muncheol1017.github.io/year-calc/assets/og-image.png"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "연금저축·IRP 세액공제 한도는 얼마인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "연금저축은 600만 원, 연금저축과 IRP를 합산하면 900만 원까지 세액공제 대상입니다. 올해 연금저축·IRP 합계 총납입액은 1,800만 원까지 넣을 수 있고, 900만 원을 넘는 금액은 세액공제 대상이 아닙니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "ISA 만기 전환은 얼마나 추가 인정되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "ISA 만기 후 60일 이내 연금계좌로 전환하면 전환액의 10%가 추가로 인정됩니다(최대 300만 원). 3,000만 원을 전환하면 300만 원이 추가 인정됩니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "고향사랑기부금 세액공제는 어떻게 계산되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "10만 원까지는 전액(100/110) 공제되고, 10만 원 초과 20만 원 이하 구간은 44%, 20만 원 초과분은 16.5%가 세액공제됩니다. 주민등록 주소지 외의 지자체에 기부한 금액이 대상입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "주택청약종합저축 소득공제 조건은 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "무주택 세대주이고 총급여 7,000만 원 이하이며 무주택확인서를 제출한 경우, 연간 300만 원 한도로 납입액의 40%를 소득공제받습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "2026년 혼인세액공제와 자녀세액공제는 얼마인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "혼인세액공제는 올해 혼인신고하고 생애 1회 해당할 때 50만 원이며 2026년이 마지막입니다. 자녀세액공제는 2006~2016년생(2017년생 제외) 기준 1명 25만 원, 2명 55만 원, 3명 이상 95만 원이고, 출산·입양은 첫째 30만 원, 둘째 50만 원, 셋째 이상 70만 원입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "왜 12월 30일 오전까지 입금해야 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "12월 31일은 금융사별 마감 시각이 빠르므로 12월 30일 오전까지 입금을 권장합니다. 연금계좌는 예수금 입금만 해도 납입으로 인정됩니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap" id="main-wrap">
+  <header class="top">
+    <h1>연말정산 막차 계산기</h1>
+    <span class="deadline-tag">2026 귀속 · 12/30 오전 권장</span>
+  </header>
+  <p class="lead">연금저축·IRP·ISA 전환·고향사랑기부금·주택청약에 올해 넣은 금액을 입력하면, 900만 원 한도까지 남은 금액과 예상 세액공제를 바로 계산합니다. 로그인 없이 쓰는 무료 참고용 계산기입니다.</p>
+
+  <section class="hero" aria-live="polite">
+    <p class="hero-label">연금계좌 세액공제(900만 한도)까지 남은 금액</p>
+    <p class="hero-num"><span id="hero-remain">9,000,000</span><span class="unit">원</span></p>
+    <div class="gauge hero-gauge">
+      <div class="gauge-fill" id="hero-bar"></div>
+      <div class="gauge-text" id="hero-bar-text">
+        <span>0원 / 한도 9,000,000원</span>
+        <span>0%</span>
+      </div>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-stat">
+        <div class="k">예상 총 세액공제 (가족 포함)</div>
+        <div class="v" id="hero-total-save">0원</div>
+      </div>
+      <div class="hero-stat">
+        <div class="k">추가 납입 시 더 아끼는 세금</div>
+        <div class="v" id="hero-extra-save">1,485,000원</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">내 조건</h2>
+    <div class="grid-2">
+      <div class="seg-row">
+        <span class="seg-label">총급여 구간</span>
+        <div class="seg" role="group" aria-label="총급여 구간">
+          <button type="button" data-key="income" data-val="low" class="active">5,500만 이하 (16.5%)</button>
+          <button type="button" data-key="income" data-val="high">5,500만 초과 (13.2%)</button>
+        </div>
+      </div>
+      <div class="seg-row">
+        <span class="seg-label">주택 보유 여부</span>
+        <div class="seg" role="group" aria-label="주택 보유 여부">
+          <button type="button" data-key="house" data-val="none" class="active">무주택 (청약 O)</button>
+          <button type="button" data-key="house" data-val="own">주택 보유 (제외)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="seg-row">
+      <span class="seg-label">
+        <span>자녀세액공제 대상 (다자녀)</span>
+        <span class="sub">2006~2016년생 · 2017년생 제외</span>
+      </span>
+      <div class="seg cols-4" role="group" aria-label="자녀 수">
+        <button type="button" data-key="kids" data-val="0" class="active">없음</button>
+        <button type="button" data-key="kids" data-val="1">1명 (+25만)</button>
+        <button type="button" data-key="kids" data-val="2">2명 (+55만)</button>
+        <button type="button" data-key="kids" data-val="3">3명 (+95만)</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="seg-row">
+        <span class="seg-label">
+          <span>올해 혼인신고 (생애 1회)</span>
+          <span class="sub">2026년 마지막</span>
+        </span>
+        <div class="seg" role="group" aria-label="혼인세액공제">
+          <button type="button" data-key="marriage" data-val="no" class="active">해당 없음</button>
+          <button type="button" data-key="marriage" data-val="yes">대상 (+50만)</button>
+        </div>
+      </div>
+      <div class="seg-row">
+        <span class="seg-label">올해 출산·입양</span>
+        <div class="seg cols-4" role="group" aria-label="출산 입양">
+          <button type="button" data-key="birth" data-val="0" class="active">없음</button>
+          <button type="button" data-key="birth" data-val="1">첫째</button>
+          <button type="button" data-key="birth" data-val="2">둘째</button>
+          <button type="button" data-key="birth" data-val="3">셋째+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">올해 실제 납입액 (잔액 말고 입금 원금)</h2>
+
+    <div class="item">
+      <div class="item-head">
+        <span class="item-name">연금저축 (전 은행·증권사 합산)</span>
+        <span class="cap-badge" id="badge-pension">한도 600만 원</span>
+      </div>
+      <div class="input-wrap">
+        <input id="pension" type="number" inputmode="numeric" min="0" step="10000" value="0" placeholder="0" aria-label="연금저축 올해 납입액">
+        <span class="suffix">원</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" id="bar-pension"></div>
+        <div class="gauge-text" id="bartxt-pension"><span>0원 / 6,000,000원</span><span>0%</span></div>
+      </div>
+      <div class="item-hint">
+        <span>먼저 채우기 유리 (운용·인출 비교적 유연)</span>
+        <span id="hint-pension">남음 6,000,000원</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <span class="item-name">개인형 IRP (전 은행·증권사 합산)</span>
+        <span class="cap-badge" id="badge-irp">합산 한도 900만 원</span>
+      </div>
+      <div class="input-wrap">
+        <input id="irp" type="number" inputmode="numeric" min="0" step="10000" value="0" placeholder="0" aria-label="IRP 올해 납입액">
+        <span class="suffix">원</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" id="bar-irp"></div>
+        <div class="gauge-text" id="bartxt-irp"><span>합산 0원 / 9,000,000원</span><span>0%</span></div>
+      </div>
+      <div class="item-hint">
+        <span>연금저축 + IRP 합산 1,800만 총납입 한도</span>
+        <span id="hint-irp">남음 9,000,000원</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <span class="item-name">ISA 만기 → 연금계좌 전환액</span>
+        <span class="cap-badge" id="badge-isa">추가 한도 최대 300만 원</span>
+      </div>
+      <div class="input-wrap">
+        <input id="isa" type="number" inputmode="numeric" min="0" step="100000" value="0" placeholder="0" aria-label="ISA 만기 연금 전환액">
+        <span class="suffix">원</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" id="bar-isa"></div>
+        <div class="gauge-text" id="bartxt-isa"><span>추가 0원 / 3,000,000원</span><span>0%</span></div>
+      </div>
+      <div class="item-hint">
+        <span>만기 60일 내 전환액의 10% 추가 인정 (3,000만 전환 시 만점)</span>
+        <span id="hint-isa">추가 0원</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <span class="item-name">고향사랑기부금</span>
+        <span class="cap-badge" id="badge-hometown">전액 공제 10만 원</span>
+      </div>
+      <div class="input-wrap">
+        <input id="hometown" type="number" inputmode="numeric" min="0" step="10000" value="0" placeholder="0" aria-label="고향사랑기부금">
+        <span class="suffix">원</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" id="bar-hometown"></div>
+        <div class="gauge-text" id="bartxt-hometown"><span>0원 / 100,000원</span><span>0%</span></div>
+      </div>
+      <div class="item-hint">
+        <span>주민등록 주소지 외 지자체 · 10~20만 구간 44% · 답례품 별도</span>
+        <span id="hint-hometown">공제 0원</span>
+      </div>
+    </div>
+
+    <div class="item" id="wrap-housing">
+      <div class="item-head">
+        <span class="item-name">주택청약종합저축 (은행)</span>
+        <span class="cap-badge" id="badge-housing">한도 300만 원</span>
+      </div>
+      <div class="input-wrap">
+        <input id="housing" type="number" inputmode="numeric" min="0" step="10000" value="0" placeholder="0" aria-label="주택청약저축 올해 납입액">
+        <span class="suffix">원</span>
+      </div>
+      <div class="gauge">
+        <div class="gauge-fill" id="bar-housing"></div>
+        <div class="gauge-text" id="bartxt-housing"><span>0원 / 3,000,000원</span><span>0%</span></div>
+      </div>
+      <div class="item-hint">
+        <span id="hint-housing-left">총급여 7,000만 이하·무주택확인서 제출 시 40% 소득공제</span>
+        <span id="hint-housing">소득공제 0원</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">연말 전 추천 행동</h2>
+    <div class="rec-list" id="rec-list"></div>
+    <div class="notice" id="cap-notice">
+      예상 <strong>결정세액</strong>이 작으면 공제를 끝까지 못 받을 수 있어요. 큰 금액 입금 전 국세청 홈택스 <strong>연말정산 미리보기</strong>에서 확인하세요.
+    </div>
+    <button type="button" class="reset-btn" id="reset-btn">입력값 모두 지우기</button>
+  </section>
+
+  <section class="card report-card" aria-labelledby="report-card-title">
+    <div class="report-card-head">
+      <h2 class="card-title" id="report-card-title">절세 리포트</h2>
+      <span class="report-pill">무료 · 배분 순서 · 마감 체크리스트</span>
+    </div>
+    <p class="report-desc">내 조건 기준으로 남은 한도를 어디에 먼저 넣을지, 12/30 전에 무엇을 확인할지 정리해 드려요.</p>
+    <button type="button" class="report-open-btn" id="report-btn">절세 리포트 보기</button>
+  </section>
+
+  <!-- 2026 기준 요약 (SEO 본문) -->
+  <section class="card" aria-labelledby="rules-title">
+    <h2 class="card-title" id="rules-title">2026년 연말정산 세액공제·소득공제 기준</h2>
+    <table class="rules">
+      <tbody>
+        <tr><th>연금저축 세액공제</th><td>연간 600만 원 한도 · 총급여 5,500만 원 이하 16.5%, 초과 13.2%</td></tr>
+        <tr><th>연금저축 + IRP 합산</th><td>세액공제 900만 원 한도 · 총납입 1,800만 원 한도</td></tr>
+        <tr><th>ISA 만기 전환</th><td>만기 60일 이내 연금계좌 전환액의 10% 추가 인정 · 최대 300만 원</td></tr>
+        <tr><th>고향사랑기부금</th><td>10만 원까지 전액(100/110) · 10~20만 원 44% · 20만 원 초과 16.5%</td></tr>
+        <tr><th>주택청약종합저축</th><td>무주택·총급여 7,000만 원 이하·무주택확인서 제출 시 300만 원 × 40% 소득공제</td></tr>
+        <tr><th>자녀세액공제</th><td>2006~2016년생(2017년생 제외) 1명 25만 · 2명 55만 · 3명 이상 95만 원</td></tr>
+        <tr><th>혼인세액공제</th><td>올해 혼인신고·생애 1회 50만 원 (2026년이 마지막)</td></tr>
+        <tr><th>출산·입양 세액공제</th><td>첫째 30만 · 둘째 50만 · 셋째 이상 70만 원</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">2026년 귀속 세법 기준 참고용입니다. 실제 환급액은 산출세액과 다른 공제 내역에 따라 달라집니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="help-title">
+    <h2 class="card-title" id="help-title">도움 받을 곳</h2>
+    <div class="help-list">
+      <a class="help-link" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">
+        <span class="t">홈택스 연말정산 미리보기 열기</span>
+        <span class="s">새 창으로 이동해요 · 국세청 홈택스</span>
+      </a>
+      <a class="help-link" href="https://www.ilovegohyang.go.kr" target="_blank" rel="noopener noreferrer">
+        <span class="t">고향사랑e음 공식 홈페이지 열기</span>
+        <span class="s">새 창으로 이동해요 · 행정안전부 고향사랑기부제</span>
+      </a>
+      <a class="help-link" href="https://www.nts.go.kr" target="_blank" rel="noopener noreferrer">
+        <span class="t">국세상담센터 126 안내</span>
+        <span class="s">새 창으로 이동해요 · 국세청 (전화 상담 126)</span>
+      </a>
+    </div>
+    <p class="help-foot">외부 공공기관 공식 페이지로 이동합니다. 링크를 열지 않아도 모든 계산 기능은 이 페이지 안에서 바로 쓸 수 있어요.</p>
+  </section>
+
+  <!-- ══ 제휴(CPA·CPS) 영역 — config/affiliates.js 로 제어 ═══════════════════ -->
+  <section class="card" id="affiliate-section" aria-labelledby="affiliate-title">
+    <!-- 필수 고지 배너: 제휴 슬롯 영역 바로 위 (문구를 지우거나 약화하지 마세요) -->
+    <div class="affiliate-disclosure" id="affiliate-disclosure" role="note">
+      <span class="ico" aria-hidden="true">i</span>
+      <span id="affiliate-disclosure-text">이 영역에는 제휴 링크가 포함되어 있으며, 이용 시 일정 수수료를 제공받을 수 있습니다.</span>
+    </div>
+    <div class="affiliate-section-head">
+      <h2 class="card-title" id="affiliate-title">연말정산에 도움 되는 제휴 서비스</h2>
+      <p class="affiliate-section-sub">아래 카드의 링크는 제휴(수수료) 링크일 수 있습니다. 계산 결과와 무관하게 정리한 정보입니다.</p>
+    </div>
+    <div class="affiliate-slots" id="affiliate-slots"></div>
+  </section>
+
+  <!-- FAQ (화면에 보이는 문답 = 위 FAQPage JSON-LD) -->
+  <section class="card" aria-labelledby="faq-title">
+    <h2 class="card-title" id="faq-title">자주 묻는 질문</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>연금저축·IRP 세액공제 한도는 얼마인가요?</summary>
+        <p>연금저축은 600만 원, 연금저축과 IRP를 합산하면 900만 원까지 세액공제 대상입니다. 올해 연금저축·IRP 합계 총납입액은 1,800만 원까지 넣을 수 있고, 900만 원을 넘는 금액은 세액공제 대상이 아닙니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>ISA 만기 전환은 얼마나 추가 인정되나요?</summary>
+        <p>ISA 만기 후 60일 이내 연금계좌로 전환하면 전환액의 10%가 추가로 인정됩니다(최대 300만 원). 3,000만 원을 전환하면 300만 원이 추가 인정됩니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>고향사랑기부금 세액공제는 어떻게 계산되나요?</summary>
+        <p>10만 원까지는 전액(100/110) 공제되고, 10만 원 초과 20만 원 이하 구간은 44%, 20만 원 초과분은 16.5%가 세액공제됩니다. 주민등록 주소지 외의 지자체에 기부한 금액이 대상입니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>주택청약종합저축 소득공제 조건은 무엇인가요?</summary>
+        <p>무주택 세대주이고 총급여 7,000만 원 이하이며 무주택확인서를 제출한 경우, 연간 300만 원 한도로 납입액의 40%를 소득공제받습니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>2026년 혼인세액공제와 자녀세액공제는 얼마인가요?</summary>
+        <p>혼인세액공제는 올해 혼인신고하고 생애 1회 해당할 때 50만 원이며 2026년이 마지막입니다. 자녀세액공제는 2006~2016년생(2017년생 제외) 기준 1명 25만 원, 2명 55만 원, 3명 이상 95만 원이고, 출산·입양은 첫째 30만 원, 둘째 50만 원, 셋째 이상 70만 원입니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>왜 12월 30일 오전까지 입금해야 하나요?</summary>
+        <p>12월 31일은 금융사별 마감 시각이 빠르므로 12월 30일 오전까지 입금을 권장합니다. 연금계좌는 예수금 입금만 해도 납입으로 인정됩니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <p class="foot">2026년 귀속 세법 기준 참고용 계산기입니다. 실제 환급액은 산출세액·다른 공제 내역에 따라 달라지며, 12/31은 금융사별 마감 시각이 빠르므로 12/30 오전까지 입금을 권장합니다. (예수금 입금만 해도 인정)</p>
+  <p class="foot">세무 상담·신고 대행이 아니며, 특정 금융상품을 추천하지 않습니다. 입력값은 이 브라우저(기기)에만 저장됩니다.</p>
+</div>
+
+<!-- 절세 리포트 화면 -->
+<div class="report-screen" id="report-screen" hidden role="dialog" aria-modal="true" aria-labelledby="report-screen-title">
+  <div class="report-topbar">
+    <button type="button" class="report-back" id="report-back" aria-label="뒤로 가기">← 뒤로</button>
+    <span class="report-screen-title" id="report-screen-title">절세 리포트</span>
+    <span class="report-topbar-space" aria-hidden="true"></span>
+  </div>
+  <div class="report-scroll" id="report-scroll">
+    <div class="wrap report-wrap">
+      <div id="report-body"></div>
+      <div class="report-actions">
+        <button type="button" class="action-btn" id="report-copy">요약 복사</button>
+        <button type="button" class="action-btn primary" id="report-share">공유하기</button>
+      </div>
+      <p class="foot">2026년 귀속 세법 기준 참고용 리포트입니다. 실제 환급액은 산출세액·다른 공제 내역에 따라 달라지며, 세무 상담이 아닙니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./config/affiliates.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
