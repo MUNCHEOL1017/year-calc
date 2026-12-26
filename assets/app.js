@@ -508,6 +508,327 @@
     }
   });
 
+  // ── 🧭 내 상황 30초 체크 (100% 브라우저 로컬 · 외부 전송 0) ──────────────
+  // 선택 상태는 localStorage(yt2_diag_v1)에만 저장한다. 서버·로그인·주민등록번호 없음.
+  var DX_KEY = "yt2_diag_v1";
+  var DX_COLLAPSE_KEY = "yt2_diag_collapsed";
+  var DX_FIELDS = ["age", "income", "housing", "family", "pension"];
+  var DX_TOGGLES = ["card", "sme", "donate"];
+  var DX_OPTIONS = {
+    age: { young: "20~34세", mid: "35~49세", senior: "50세 이상" },
+    income: { le55: "5,500만 이하", le120: "5,500만 초과 ~ 1.2억", gt120: "1.2억 초과" },
+    housing: { rent: "무주택·월세", jeonse: "무주택·전세", own: "1주택 이상" },
+    family: { single: "1인 가구", dual: "맞벌이·기혼", dependents: "자녀·부양가족 있음" },
+    pension: { none: "연금저축·IRP 없음", partial: "일부 납입", full: "한도(900만) 채움" },
+  };
+  var DX_TOGGLE_LABELS = { card: "신용카드 위주 소비", sme: "중소기업 재직(청년 등)", donate: "올해 기부금 있음" };
+
+  function dxEmpty() {
+    return { age: "", income: "", housing: "", family: "", pension: "", toggles: { card: false, sme: false, donate: false } };
+  }
+  function dxLoad() {
+    var d = dxEmpty();
+    try {
+      var raw = storageGet(DX_KEY);
+      if (!raw) return d;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== "object") return d;
+      DX_FIELDS.forEach(function (k) {
+        if (typeof p[k] === "string" && DX_OPTIONS[k][p[k]]) d[k] = p[k];
+      });
+      if (p.toggles && typeof p.toggles === "object") {
+        DX_TOGGLES.forEach(function (k) { d.toggles[k] = p.toggles[k] === true; });
+      }
+    } catch (_) { /* 저장된 값이 깨졌으면 빈 상태로 */ }
+    return d;
+  }
+  function dxSave() { storageSet(DX_KEY, JSON.stringify(diag)); }
+
+  function dxCount(d) {
+    var n = 0;
+    DX_FIELDS.forEach(function (k) { if (d[k]) n++; });
+    DX_TOGGLES.forEach(function (k) { if (d.toggles[k]) n++; });
+    return n;
+  }
+  function dxSelectedLabels(d) {
+    var parts = [];
+    DX_FIELDS.forEach(function (k) { if (d[k]) parts.push(DX_OPTIONS[k][d[k]]); });
+    DX_TOGGLES.forEach(function (k) { if (d.toggles[k]) parts.push(DX_TOGGLE_LABELS[k]); });
+    return parts;
+  }
+
+  // 선택 조합 → 맞춤 전략 후보(점수순 TOP 5). 모든 문구는 국세청·공식 기준 확인값(2026년 귀속).
+  function dxCandidates(d) {
+    var list = [];
+    var seq = 0;
+    function add(score, title, reason, basis, effect) {
+      list.push({ order: seq++, score: score, title: title, reason: reason, basis: basis, effect: effect || "" });
+    }
+    var low = d.income === "le55";
+    var over55 = d.income === "le120" || d.income === "gt120";
+    var gt120 = d.income === "gt120";
+
+    // ① 연금·절세 계좌 (12/30 오전 마감 최우선)
+    if (d.pension === "none") {
+      if (low) {
+        add(100, "연금저축·IRP 900만 원 한도 채우기",
+          "총급여 5,500만 원 이하 세액공제율 16.5% — 연금저축 600만 원부터 채우고 나머지는 IRP로 900만 원까지, 최대 148만 5천 원 · 12/30(수) 오전까지 입금하세요.",
+          "국세청 연말정산 안내 · 소득세법 제59조의3(연금계좌 세액공제)", "최대 148.5만 원");
+      } else if (over55) {
+        add(100, "연금저축·IRP 900만 원 한도 채우기",
+          "총급여 5,500만 원 초과 세액공제율 13.2% — 연금저축 600만 원부터 채우고 나머지는 IRP로 900만 원까지, 최대 118만 8천 원 · 12/30(수) 오전까지 입금하세요.",
+          "국세청 연말정산 안내 · 소득세법 제59조의3(연금계좌 세액공제)", "최대 118.8만 원");
+      } else {
+        add(100, "연금저축·IRP 900만 원 한도 채우기",
+          "연금계좌 세액공제율은 총급여 5,500만 원 이하 16.5%·초과 13.2% — 연금저축 600만 원부터 채우고 IRP 합산 900만 원까지, 12/30(수) 오전까지 입금하세요.",
+          "국세청 연말정산 안내 · 소득세법 제59조의3(연금계좌 세액공제)", "최대 148.5만 원");
+      }
+    } else if (d.pension === "partial") {
+      add(100, "연금저축·IRP 남은 한도 확인 후 추가 입금",
+        (low ? "총급여 5,500만 원 이하 16.5%" : (over55 ? "총급여 5,500만 원 초과 13.2%" : "총급여 5,500만 원 이하 16.5%·초과 13.2%")) +
+          " — 연금저축 600만·IRP 합산 900만 원 한도에서 남은 금액을 12/30(수) 오전까지 입금하세요(예수금 입금만으로 인정).",
+        "국세청 연말정산 안내 · 소득세법 제59조의3(연금계좌 세액공제)", "12/30 오전 마감");
+    } else if (d.pension === "full") {
+      add(82, "ISA 만기 → 연금계좌 전환으로 추가 세액공제",
+        "900만 원 한도는 채웠어요 — ISA 만기 60일 내 연금계좌 전환액의 10%(최대 300만 원)는 별도 추가 인정" +
+          (over55 ? " (13.2% 적용 시 최대 39만 6천 원)." : " (16.5% 적용 시 최대 49만 5천 원)."),
+        "국세청 연말정산 안내 · 조세특례제한법(ISA 만기 전환)", "최대 +300만 원");
+    } else {
+      add(62, "연금계좌 세액공제 900만 한도 — 남은 금액은 12/30(수) 오전까지",
+        "연금저축 600만 + IRP 합산 900만 원까지 세액공제(총급여 5,500만 원 이하 16.5%·초과 13.2%) — 예수금 입금만으로 인정, 12/30(수) 오전 마감.",
+        "국세청 연말정산 안내 · 소득세법 제59조의3(연금계좌 세액공제)", "한도 900만 원");
+    }
+    if (d.pension === "none" || d.pension === "partial") {
+      add(57, "ISA 만기 60일 내 연금계좌 전환 확인",
+        "ISA가 올해 만기라면 60일 안에 연금계좌로 옮기면 전환액의 10%(최대 300만 원)가 세액공제 한도에 추가로 인정돼요.",
+        "국세청 연말정산 안내 · 조세특례제한법(ISA 만기 전환)", "최대 +300만 원 추가 인정");
+    }
+
+    // ② 주거
+    if (d.housing === "rent") {
+      if (gt120) {
+        add(56, "월세 세액공제 — 총급여 1.2억 초과는 대상 아님",
+          "월세 세액공제는 총급여 8,000만 원 이하 무주택 세대주가 대상 — 월세를 체크카드·현금영수증으로 결제해 신용카드 등 소득공제로 돌리는 방법을 확인하세요.",
+          "국세청 · 조세특례제한법 제95조의2(월세액 세액공제)", "대상 여부 확인");
+      } else if (low) {
+        add(91, "월세 세액공제 — 연 1,000만 원 한도",
+          "무주택 세대주·총급여 5,500만 원 이하 17% — 월세 1,000만 원이면 최대 170만 원, 전입신고·계약서 주소 일치와 지급 증빙이 필요해요.",
+          "국세청 · 조세특례제한법 제95조의2(월세액 세액공제)", "최대 170만 원");
+      } else if (d.income === "le120") {
+        add(89, "월세 세액공제 — 연 1,000만 원 한도(총급여 8,000만 이하)",
+          "무주택 세대주·총급여 8,000만 원 이하라면 15% — 월세 1,000만 원이면 최대 150만 원, 8,000만 원을 넘으면 대상에서 빠져요.",
+          "국세청 · 조세특례제한법 제95조의2(월세액 세액공제)", "최대 150만 원");
+      } else {
+        add(89, "월세 세액공제 — 연 1,000만 원 한도",
+          "무주택 세대주·총급여 8,000만 원 이하라면 15~17% — 월세 1,000만 원이면 최대 170만 원(5,500만 원 이하 17%·초과 15%).",
+          "국세청 · 조세특례제한법 제95조의2(월세액 세액공제)", "최대 170만 원");
+      }
+      if (d.family === "dual" && !gt120) {
+        add(66, "맞벌이 주말부부 월세 — 2026년부터 각각 공제 가능",
+          "주소지를 달리하는 무주택 맞벌이 부부는 2026년 귀속부터 각자 월세 세액공제를 받을 수 있어요(부부 합산 연 1,000만 원 한도).",
+          "국세청 2026년 귀속 달라지는 세금혜택 · 조세특례제한법 제95조의2", "부부 합산 1,000만 원 한도");
+      }
+    } else if (d.housing === "jeonse") {
+      add(87, "전세자금대출 원리금 상환액 소득공제",
+        "무주택 세대주·국민주택규모 주택이고 대출기관에서 임대인 계좌로 직접 입금됐다면 원리금 상환액의 40%, 연 400만 원 한도(청약저축 공제와 합산).",
+        "국세청 · 소득세법 제52조(주택임차차입금 원리금 상환액 소득공제)", "연 400만 원 한도");
+      if (low) {
+        add(76, "주택청약종합저축 300만 원 × 40% 소득공제",
+          "무주택 세대주·배우자·총급여 7,000만 원 이하 — 300만 원 납입 시 120만 원 소득공제, 무주택확인서 제출이 필요해요.",
+          "국세청 · 조세특례제한법 제87조(주택청약종합저축 소득공제)", "최대 120만 원");
+      } else if (d.income === "le120") {
+        add(76, "주택청약종합저축 300만 원 × 40% 소득공제",
+          "총급여 7,000만 원 이하라면 무주택 세대주·배우자 기준 300만 원 납입 시 120만 원 소득공제 — 무주택확인서 제출이 필요해요.",
+          "국세청 · 조세특례제한법 제87조(주택청약종합저축 소득공제)", "최대 120만 원");
+      }
+    } else if (d.housing === "own") {
+      add(74, "장기주택저당차입금 이자상환액 소득공제",
+        "세대 기준 1주택 이하이면서 취득 당시 기준시가 6억 원 이하 주택의 주택담보대출 이자 공제 가능 — 2주택 이상은 제외, 조건별 연 600만~2,000만 원 한도.",
+        "국세청 · 소득세법 제52조(장기주택저당차입금 이자상환액)", "연 600만~2,000만 원 한도");
+      add(55, "월세 세액공제·주택청약 소득공제는 대상 아님",
+        "1주택 이상 보유 세대는 무주택 요건이 필요한 월세 세액공제·주택청약 소득공제를 받을 수 없어요 — 보유 주택 관련 이자공제로 확인하세요.",
+        "국세청 · 조세특례제한법 제95조의2·제87조", "공제 제외");
+    }
+
+    // ③ 가족
+    if (d.family === "single") {
+      add(63, "인적공제 — 부양가족 없으면 본인 1명(150만 원)만",
+        "1인 가구는 기본공제 본인 150만 원뿐 — 부모님(60세 이상) 등 실제로 부양하는 가족이 있으면 연 소득 100만 원 이하 요건을 확인해 추가하세요.",
+        "국세청 · 소득세법 제50조(기본공제)", "1명당 150만 원");
+      if (!d.toggles.card) {
+        add(58, "1인 가구 — 카드 사용액이 총급여 25%를 넘는지 확인",
+          "총급여 25%를 넘는 사용액부터 15~40% 소득공제 — 연말 남은 지출은 체크카드·현금영수증(30%)으로 쓰고 사용 내역을 조회해 보세요.",
+          "국세청 · 조세특례제한법 제126조의2(신용카드 등 사용금액 소득공제)", "기본 한도 300만/250만 원");
+      }
+    } else if (d.family === "dual") {
+      add(85, "부부 인적공제는 한 사람만 · 신용카드는 문턱 낮은 쪽으로 몰아주기",
+        "부양가족 기본공제(1명당 150만 원)는 소득 높은 배우자에게 몰아주는 게 유리하고, 신용카드 소득공제는 명의자별로 따로 계산돼 총급여 25% 문턱을 넘기 쉬운 쪽(보통 소득이 낮은 배우자)에게 몰아주면 유리할 수 있어요.",
+        "국세청 · 소득세법 제50조·제59조의4(신용카드 등 사용금액 소득공제)", "부양가족 중복 불가");
+    } else if (d.family === "dependents") {
+      add(88, "인적공제 1인당 150만 원 + 자녀세액공제",
+        "부양가족은 1명당 150만 원(소득 100만 원 이하·나이 요건), 2006~2016년생 자녀는 1명 25만·2명 55만·3명 이상 95만 원(2017년생 제외).",
+        "국세청 · 소득세법 제50조·제59조의2(자녀세액공제)", "자녀 1명 25만~");
+      add(62, "혼인·출산·입양 세액공제 해당 여부 확인",
+        "2026년 혼인신고(생애 1회) 1인당 50만 원은 올해가 마지막, 올해 출산·입양은 첫째 30만·둘째 50만·셋째 이상 70만 원 — 해당되면 서류를 제출하세요.",
+        "국세청 · 소득세법 제59조의2 · 조세특례제한법 제92조(혼인세액공제)", "50만·30만~");
+    }
+
+    // ④ 연령 · 중소기업
+    if (d.toggles.sme) {
+      if (d.age === "young") {
+        add(98, "중소기업 취업자 소득세 감면 — 청년 90%",
+          "15~34세 청년이 2026년까지 중소기업에 취업하면 5년간 소득세 90% 감면(연 200만 원 한도) — 회사에 감면신청서를 제출하세요.",
+          "국세청 · 조세특례제한법 제30조(중소기업 취업자 소득세 감면)", "연 최대 200만 원");
+      } else if (d.age === "senior") {
+        add(96, "중소기업 취업자 소득세 감면 — 60세 이상 70%",
+          "60세 이상이 2026년까지 중소기업에 취업하면 3년간 소득세 70% 감면(연 200만 원 한도) — 50대는 해당 없고 장애인·경력단절은 70% 대상이에요.",
+          "국세청 · 조세특례제한법 제30조(중소기업 취업자 소득세 감면)", "연 최대 200만 원");
+      } else if (d.age === "mid") {
+        add(84, "중소기업 취업자 소득세 감면 — 60세 이상·경력단절 해당 여부",
+          "청년(15~34세)은 90%·5년, 60세 이상·장애인·경력단절은 70%·3년 감면(연 200만 원 한도) — 35~49세는 경력단절 등 요건을 확인하세요.",
+          "국세청 · 조세특례제한법 제30조(중소기업 취업자 소득세 감면)", "연 최대 200만 원");
+      } else {
+        add(94, "중소기업 취업자 소득세 감면 — 청년 90%·60세 이상 70%",
+          "청년(15~34세)은 5년간 90%, 60세 이상·장애인·경력단절은 3년간 70% 감면(연 200만 원 한도) — 회사에 감면신청서를 제출하세요.",
+          "국세청 · 조세특례제한법 제30조(중소기업 취업자 소득세 감면)", "연 최대 200만 원");
+      }
+    }
+
+    // ⑤ 옵션 토글
+    if (d.toggles.card) {
+      add(81, "신용카드 위주 소비 — 체크카드·현금영수증으로 바꾸면 공제율 2배",
+        "총급여 25% 초과분 기준 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40% — 기본 한도는 " +
+          (gt120 ? "총급여 7,000만 원 초과 250만 원(자녀 1명당 +25만·최대 +50만)." : (low ? "총급여 7,000만 원 이하 300만 원(자녀 1명당 +50만·최대 +100만)." : "총급여 7,000만 원 이하 300만 원·초과 250만 원.")),
+        "국세청 · 조세특례제한법 제126조의2(신용카드 등 사용금액 소득공제)", "공제율 15% → 30%");
+    }
+    if (d.toggles.donate) {
+      add(83, "기부금 세액공제 — 영수증 제출하고 15% 돌려받기",
+        "올해 기부금은 일반·특례기부금 1,000만 원 이하 15%·초과분 30%(종합소득금액 30% 한도), 공제 못 받은 금액은 10년까지 이월 — 기부금 영수증을 회사에 제출하세요.",
+        "국세청 · 소득세법 제59조의4(기부금 세액공제)", "15% / 초과분 30%");
+    }
+
+    // ⑥ 공통
+    add(d.pension === "full" ? 70 : 64, "고향사랑기부금 10만 원 — 전액 세액공제 + 답례품",
+      "주민등록 주소지 외 지자체에 10만 원을 기부하면 전액(100/110) 세액공제와 3만 원 상당 답례품 — 10~20만 원 구간은 44%, 20만 원 초과분은 16.5% 공제.",
+      "행정안전부 고향사랑e음 · 조세특례제한법 제58조", "10만 원 → 10만 원 공제");
+    add(35, "홈택스 연말정산 미리보기로 결정세액 확인",
+      "공제를 끝까지 받으려면 결정세액이 있어야 해요 — 큰 금액을 넣기 전에 국세청 홈택스 '연말정산 미리보기'에서 예상 환급액을 확인하세요.",
+      "국세청 홈택스(연말정산 미리보기)", "무료 확인");
+
+    return list;
+  }
+
+  function renderDiag() {
+    var box = $("dx-result");
+    if (!box) return;
+    if (dxCount(diag) === 0) {
+      box.innerHTML = '<div class="dx-empty"><strong>아직 선택한 항목이 없어요.</strong>' +
+        '<span>위 버튼을 하나씩 누르면 내 상황에 맞는 연말정산 우선순위 TOP 3~5개가 바로 정리돼요. (30초면 충분해요)</span></div>';
+      return;
+    }
+    var recs = dxCandidates(diag).sort(function (a, b) { return b.score - a.score || a.order - b.order; }).slice(0, 5);
+    var labels = dxSelectedLabels(diag);
+    var html = '<div class="dx-result-head">' +
+      '<h3 class="dx-result-title">내 상황 맞춤 전략 <span class="dx-count">TOP ' + recs.length + '</span></h3>' +
+      '<span class="dx-summary">' + esc(labels.join(" · ")) + '</span>' +
+      '</div><ol class="dx-rec-list">';
+    recs.forEach(function (r, idx) {
+      html += '<li class="dx-rec">' +
+        '<div class="dx-rec-top"><span class="dx-rank">' + (idx + 1) + '순위</span>' +
+        (r.effect ? '<span class="dx-effect">' + esc(r.effect) + '</span>' : '') + '</div>' +
+        '<div class="dx-rec-title">' + esc(r.title) + '</div>' +
+        '<p class="dx-rec-reason">' + esc(r.reason) + '</p>' +
+        '<p class="dx-rec-basis">근거 · ' + esc(r.basis) + '</p>' +
+        '</li>';
+    });
+    html += '</ol>';
+    box.innerHTML = html;
+  }
+
+  function syncDiagChips() {
+    document.querySelectorAll(".dx-chip[data-dx-key]").forEach(function (btn) {
+      var on = diag[btn.dataset.dxKey] === btn.dataset.dxVal;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll(".dx-chip[data-dx-toggle]").forEach(function (btn) {
+      var on = diag.toggles[btn.dataset.dxToggle] === true;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".dx-chip[data-dx-key]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var k = btn.dataset.dxKey, v = btn.dataset.dxVal;
+      if (!DX_OPTIONS[k] || !DX_OPTIONS[k][v]) return;
+      diag[k] = v;
+      dxSave();
+      syncDiagChips();
+      renderDiag();
+    });
+  });
+  document.querySelectorAll(".dx-chip[data-dx-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var k = btn.dataset.dxToggle;
+      if (DX_TOGGLES.indexOf(k) === -1) return;
+      diag.toggles[k] = !diag.toggles[k];
+      dxSave();
+      syncDiagChips();
+      renderDiag();
+    });
+  });
+
+  $("dx-apply").addEventListener("click", function () {
+    var applied = [];
+    if (diag.income) {
+      var inc = diag.income === "le55" ? "low" : "high";
+      state.income = inc; saveVal("income", inc); applied.push("총급여 구간");
+    }
+    if (diag.housing) {
+      var hs = diag.housing === "own" ? "own" : "none";
+      state.house = hs; saveVal("house", hs); applied.push("주택 보유 여부");
+    }
+    if (!applied.length) {
+      toast("총급여 구간·주거를 먼저 선택해 주세요");
+      return;
+    }
+    syncInputs();
+    render();
+    toast(applied.join("·") + "를 계산기에 적용했어요");
+    var calcCard = $("calc-card");
+    if (calcCard && typeof calcCard.scrollIntoView === "function") {
+      calcCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  $("dx-reset").addEventListener("click", function () {
+    diag = dxEmpty();
+    storageRemove(DX_KEY);
+    syncDiagChips();
+    renderDiag();
+    toast("체크 선택을 초기화했어요");
+  });
+
+  var dxCollapsed = storageGet(DX_COLLAPSE_KEY) === "1";
+  function renderDxCollapse() {
+    var body = $("dx-body"), btn = $("dx-toggle");
+    if (!body || !btn) return;
+    body.hidden = dxCollapsed;
+    btn.textContent = dxCollapsed ? "펼치기" : "접기";
+    btn.setAttribute("aria-expanded", dxCollapsed ? "false" : "true");
+  }
+  $("dx-toggle").addEventListener("click", function () {
+    dxCollapsed = !dxCollapsed;
+    storageSet(DX_COLLAPSE_KEY, dxCollapsed ? "1" : "0");
+    renderDxCollapse();
+  });
+
+  var diag = dxLoad();
+  syncDiagChips();
+  renderDiag();
+  renderDxCollapse();
+
   // ── 제휴(CPA·CPS) 슬롯 렌더 — config/affiliates.js 의 window.AFFILIATE_SLOTS ──
   function isLiveSlot(s) {
     if (!s || s.enabled !== true) return false;

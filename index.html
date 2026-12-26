@@ -373,6 +373,67 @@
     z-index: 200; max-width: calc(100% - 40px); text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── 🧭 내 상황 30초 체크 (100% 브라우저 로컬) ── */
+  .dx-card { gap: 12px; }
+  .dx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dx-head-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .dx-sub { margin: 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .dx-toggle {
+    appearance: none; border: 0; background: var(--fill); color: var(--quiet); font: inherit;
+    font-size: 12px; font-weight: 700; min-height: 36px; padding: 0 12px; border-radius: 999px;
+    cursor: pointer; flex: 0 0 auto; white-space: nowrap;
+  }
+  .dx-toggle:active { transform: scale(.97); }
+  .dx-privacy {
+    margin: 0; font-size: 12px; line-height: 1.5; color: var(--green); background: var(--green-bg);
+    border-radius: 12px; padding: 10px 12px; font-weight: 600;
+  }
+  #dx-body { display: flex; flex-direction: column; gap: 14px; }
+  .dx-groups { display: flex; flex-direction: column; gap: 12px; }
+  .dx-group { display: flex; flex-direction: column; gap: 6px; }
+  .dx-label { font-size: 13px; font-weight: 700; color: var(--quiet); display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .dx-optional { font-size: 11px; font-weight: 500; color: var(--faint); }
+  .dx-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .dx-chips.dx-chips-wrap { display: flex; flex-wrap: wrap; }
+  .dx-chip {
+    appearance: none; border: 0; background: var(--fill); color: var(--quiet);
+    font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+    min-height: 44px; padding: 6px; border-radius: 12px; cursor: pointer;
+    word-break: keep-all; text-wrap: balance;
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .dx-chip:active { transform: scale(.97); }
+  .dx-chip.active { background: var(--key); color: var(--on-key); }
+  .dx-chips-wrap .dx-chip { flex: 1 1 auto; padding: 6px 12px; white-space: nowrap; }
+  .dx-result { display: flex; flex-direction: column; gap: 10px; }
+  .dx-empty {
+    background: var(--fill); border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--quiet); line-height: 1.5;
+  }
+  .dx-empty strong { color: var(--text); font-size: 14px; }
+  .dx-result-head { display: flex; flex-direction: column; gap: 4px; }
+  .dx-result-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dx-count { font-size: 11px; font-weight: 800; color: var(--blue); background: var(--blue-bg); padding: 3px 8px; border-radius: 999px; }
+  .dx-summary { font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .dx-rec-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dx-rec { background: var(--fill); border-radius: 14px; padding: 12px 13px; display: flex; flex-direction: column; gap: 4px; }
+  .dx-rec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dx-rank { font-size: 11px; font-weight: 800; color: var(--blue); background: var(--blue-bg); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .dx-rec:first-child .dx-rank { background: var(--key); color: var(--on-key); }
+  .dx-effect { font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .dx-rec-title { font-size: 14px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
+  .dx-rec-reason { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+  .dx-rec-basis { margin: 0; font-size: 11px; line-height: 1.45; color: var(--faint); }
+  .dx-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dx-apply-btn, .dx-reset-btn {
+    appearance: none; border: 0; min-height: 48px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .dx-apply-btn { background: var(--key); color: var(--on-key); }
+  .dx-reset-btn { background: var(--fill); color: var(--quiet); }
+  .dx-apply-btn:active, .dx-reset-btn:active { transform: scale(.98); }
+  .dx-disclaimer { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
 </style>
 
 <!-- 구조화 데이터 (JSON-LD) — 화면에 보이는 FAQ 문답과 같은 내용 -->
@@ -463,7 +524,79 @@
 
   <p class="hero-disclaimer" id="hero-disclaimer">본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.</p>
 
-  <section class="card">
+  <!-- ══ 🧭 내 상황 30초 체크 — 주민등록번호·로그인·서버 저장 없이 100% 브라우저 로컬 ══ -->
+  <section class="card dx-card" id="dx-card" aria-labelledby="dx-title">
+    <div class="dx-head">
+      <div class="dx-head-text">
+        <h2 class="card-title" id="dx-title">🧭 내 상황 30초 체크</h2>
+        <p class="dx-sub">버튼만 톡톡 누르면 내 상황에 맞는 연말정산 우선순위를 정리해 드려요.</p>
+      </div>
+      <button type="button" class="dx-toggle" id="dx-toggle" aria-expanded="true" aria-controls="dx-body">접기</button>
+    </div>
+    <p class="dx-privacy" id="dx-privacy">주민등록번호·로그인·서버 저장 없이 버튼 선택만으로 내 상황에 맞는 연말정산 체크리스트를 정리합니다.</p>
+    <div id="dx-body">
+      <div class="dx-groups">
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-age">연령</div>
+          <div class="dx-chips" role="group" aria-labelledby="dx-label-age">
+            <button type="button" class="dx-chip" data-dx-key="age" data-dx-val="young">20~34세</button>
+            <button type="button" class="dx-chip" data-dx-key="age" data-dx-val="mid">35~49세</button>
+            <button type="button" class="dx-chip" data-dx-key="age" data-dx-val="senior">50세 이상</button>
+          </div>
+        </div>
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-income">총급여 구간</div>
+          <div class="dx-chips" role="group" aria-labelledby="dx-label-income">
+            <button type="button" class="dx-chip" data-dx-key="income" data-dx-val="le55">5,500만 이하</button>
+            <button type="button" class="dx-chip" data-dx-key="income" data-dx-val="le120">5,500만 초과 ~ 1.2억</button>
+            <button type="button" class="dx-chip" data-dx-key="income" data-dx-val="gt120">1.2억 초과</button>
+          </div>
+        </div>
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-housing">주거</div>
+          <div class="dx-chips" role="group" aria-labelledby="dx-label-housing">
+            <button type="button" class="dx-chip" data-dx-key="housing" data-dx-val="rent">무주택·월세</button>
+            <button type="button" class="dx-chip" data-dx-key="housing" data-dx-val="jeonse">무주택·전세</button>
+            <button type="button" class="dx-chip" data-dx-key="housing" data-dx-val="own">1주택 이상</button>
+          </div>
+        </div>
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-family">가족</div>
+          <div class="dx-chips" role="group" aria-labelledby="dx-label-family">
+            <button type="button" class="dx-chip" data-dx-key="family" data-dx-val="single">1인 가구</button>
+            <button type="button" class="dx-chip" data-dx-key="family" data-dx-val="dual">맞벌이·기혼</button>
+            <button type="button" class="dx-chip" data-dx-key="family" data-dx-val="dependents">자녀·부양가족 있음</button>
+          </div>
+        </div>
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-pension">연금·절세 계좌</div>
+          <div class="dx-chips" role="group" aria-labelledby="dx-label-pension">
+            <button type="button" class="dx-chip" data-dx-key="pension" data-dx-val="none">연금저축·IRP 없음</button>
+            <button type="button" class="dx-chip" data-dx-key="pension" data-dx-val="partial">일부 납입</button>
+            <button type="button" class="dx-chip" data-dx-key="pension" data-dx-val="full">한도(900만) 채움</button>
+          </div>
+        </div>
+        <div class="dx-group">
+          <div class="dx-label" id="dx-label-extra">해당하면 눌러 주세요 <span class="dx-optional">선택 · 여러 개 가능</span></div>
+          <div class="dx-chips dx-chips-wrap" role="group" aria-labelledby="dx-label-extra">
+            <button type="button" class="dx-chip" data-dx-toggle="card">신용카드 위주 소비</button>
+            <button type="button" class="dx-chip" data-dx-toggle="sme">중소기업 재직(청년 등)</button>
+            <button type="button" class="dx-chip" data-dx-toggle="donate">올해 기부금 있음</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dx-result" id="dx-result" aria-live="polite"></div>
+
+      <div class="dx-actions">
+        <button type="button" class="dx-apply-btn" id="dx-apply">계산기에 적용</button>
+        <button type="button" class="dx-reset-btn" id="dx-reset">선택 초기화</button>
+      </div>
+      <p class="dx-disclaimer">이 체크 결과는 참고용 안내이며 법률·세무·회계 자문이 아닙니다. 실제 공제 여부는 국세청 홈택스와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장합니다. 선택한 항목은 이 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="card" id="calc-card">
     <h2 class="card-title">내 조건</h2>
     <div class="grid-2">
       <div class="seg-row">
