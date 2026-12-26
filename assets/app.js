@@ -332,7 +332,9 @@
       if (document.activeElement !== $(k)) $(k).value = state[k];
     });
     document.querySelectorAll(".seg button").forEach(function (btn) {
-      btn.classList.toggle("active", state[btn.dataset.key] === btn.dataset.val);
+      var on = state[btn.dataset.key] === btn.dataset.val;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
 
@@ -400,6 +402,8 @@
   ["pension", "irp", "isa", "hometown", "housing"].forEach(function (k) {
     $(k).addEventListener("input", function () {
       state[k] = Math.max(0, Number($(k).value) || 0);
+      // 음수는 계산에서 0으로 보정되고 입력칸 표시도 0으로 즉시 맞춘다
+      if (Number($(k).value) < 0) $(k).value = "0";
       saveVal(k, state[k]);
       render();
     });
@@ -899,8 +903,11 @@
     // 켜진 제휴 링크가 없고 자리표시도 원하지 않으면 영역·고지 배너를 통째로 숨김
     if (live.length === 0 && cfg.SHOW_PLACEHOLDERS_WHEN_DISABLED !== true) {
       section.hidden = true;
+      // 켜진 제휴 링크가 없을 때는 푸터의 제휴 관련 안내 문구도 함께 숨긴다
+      document.querySelectorAll("[data-affiliate-only]").forEach(function (el) { el.hidden = true; });
       return;
     }
+    document.querySelectorAll("[data-affiliate-only]").forEach(function (el) { el.hidden = false; });
 
     wrap.textContent = "";
     if (live.length === 0) {
@@ -915,4 +922,11 @@
   syncInputs();
   render();
   renderAffiliateSlots();
+
+  // ── PWA: service worker 등록 (미지원·실패 환경에서도 계산 기능은 그대로 동작) ──
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () { /* 등록 실패는 무시 */ });
+    });
+  }
 })();

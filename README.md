@@ -21,6 +21,13 @@ web-yearend-calc/
 │   ├── app.js               # 계산 로직 + 절세 리포트 + 제휴 슬롯 렌더 + 복사/공유
 │   ├── app-icon.svg         # 파비콘 (짙은 네이비 + 12/30 + 게이지 막대)
 │   └── og-image.png         # OG 이미지 1200×600 (SNS·검색 미리보기)
+├── manifest.webmanifest   # PWA 매니페스트 (설치 가능 · standalone · 테마 #121A2B)
+├── sw.js                    # 서비스 워커 (프리캐시 · 옛 캐시 정리 · 오프라인 폴백)
+├── icons/
+│   ├── icon-192.png         # PWA 아이콘 192×192
+│   ├── icon-512.png         # PWA 아이콘 512×512
+│   ├── icon-512-maskable.png # 마스커블 아이콘 512×512 (안전원 80% 안에 내용 배치)
+│   └── apple-touch-icon-180.png # iOS 홈 화면 아이콘 180×180
 ├── robots.txt               # 크롤링 허용 + sitemap 주소 (배포 도메인 기준)
 ├── sitemap.xml              # 배포 도메인 기준 sitemap
 └── README.md                # 이 문서
@@ -39,11 +46,11 @@ python3 -m http.server 8080      # → http://localhost:8080/
 
 ## 2. 제휴(CPA·CPS) 슬롯 — 3분 교체 방법
 
-제휴 링크는 **지금 하나도 켜져 있지 않습니다.** `config/affiliates.js` 의 3개 슬롯은 모두 `enabled: false` 이고 `url` 은 `https://REPLACE_WITH_CAMPAIGN_LINK.invalid/...` 자리표시 주소입니다. 이 주소는 `app.js` 가 링크로 렌더하지 않으므로(클릭 불가 '준비 중' 카드), 실수로 가짜 주소가 노출될 일이 없습니다.
+제휴 링크는 **지금 하나도 켜져 있지 않습니다.** `config/affiliates.js` 의 3개 슬롯은 모두 `enabled: false` 이고 `url` 은 `https://REPLACE_WITH_CAMPAIGN_LINK.invalid/...` 자리표시 주소입니다. 이 주소는 `app.js` 가 링크로 렌더하지 않을 뿐 아니라, `SHOW_PLACEHOLDERS_WHEN_DISABLED: false` 라서 **켜진 링크가 0개인 동안에는 제휴 영역·고지 배너·푸터 제휴 안내가 화면에 나오지 않습니다**. 실수로 가짜 주소가 노출될 일이 없습니다.
 
 ### 3분 교체 순서
 
-1. 제휴 플랫폼(애드데이 / 링크프라이스 / 위기브·쿠팡파트너스 등)에서 캠페인 심의·승인을 받고 **발급 링크(https://…)** 를 복사한다.
+1. 제휴 플랫폼(애드데이 / 링크프라이스 / 쿠팡파트너스 등)에서 캠페인 심의·승인을 받고 **발급 링크(https://…)** 를 복사한다.
 2. `config/affiliates.js` 에서 해당 슬롯의 두 줄만 바꾼다.
 
    ```js
@@ -63,8 +70,8 @@ python3 -m http.server 8080      # → http://localhost:8080/
 | 상황 | 화면 |
 | --- | --- |
 | `enabled: true` + `https://` 실제 링크 | **제휴 카드(링크)** — `target="_blank"` · `rel="nofollow sponsored noopener"` · 배지 「제휴」 · 버튼 문구 |
-| `enabled: false` 또는 `.invalid` 자리표시 주소 | 클릭 불가 「준비 중」 카드 (미리보기용) |
-| 켜진 슬롯 0개 + `SHOW_PLACEHOLDERS_WHEN_DISABLED: false` | 제휴 영역과 고지 배너를 **통째로 숨김** (실서비스 공개 시 권장) |
+| `enabled: false` 또는 `.invalid` 자리표시 주소 | `SHOW_PLACEHOLDERS_WHEN_DISABLED: true` 일 때만 클릭 불가 「준비 중」 카드(미리보기용) · 기본값 `false` 에서는 숨김 |
+| 켜진 슬롯 0개 + `SHOW_PLACEHOLDERS_WHEN_DISABLED: false` (**현재 기본값**) | 제휴 영역·고지 배너와 푸터의 제휴 안내 문구를 **통째로 숨김** (실서비스 공개 시 권장) |
 | 켜진 슬롯 1개 이상 | 켜진 슬롯만 표시 (꺼진 슬롯은 안 보임) |
 
 ### 필수 고지 배너 (지우지 말 것)
@@ -84,7 +91,7 @@ python3 -m http.server 8080      # → http://localhost:8080/
 | --- | --- | --- | --- |
 | `insurance` | 보험·보장 비교 | 애드데이 심의 캠페인 | 실손·암·뇌·심장 등 보장 비교 제휴 |
 | `card-pension` | 카드·연금·금융 | 링크프라이스 | 신용카드·연금계좌 관련 제휴 |
-| `hometown-gift` | 고향사랑기부제 답례품 · 생활 제휴 | 위기브 · 쿠팡파트너스 | 지자체 답례품·생활용품 제휴 |
+| `hometown-gift` | 고향사랑기부제 답례품 · 생활 제휴 | 쿠팡파트너스 | 지자체 답례품·생활용품 제휴 |
 
 > 플랫폼 이름은 **예시**이며 계약 여부·심의 결과는 별도 확인이 필요합니다. 금융상품(연금저축·IRP 등) 광고·중개는 인허가·금융소비자보호법 규제 대상일 수 있으므로, 해당 캠페인은 **플랫폼 심의와 별도로 자격·표시 요건을 먼저 확인**한 뒤 켜세요.
 
@@ -120,6 +127,16 @@ python3 -m http.server 8080      # → http://localhost:8080/
 2. [리치 결과 테스트](https://search.google.com/test/rich-results) 로 FAQ 구조화 데이터 확인.
 3. 카카오톡/텔레그램 등에 링크를 붙여 OG 미리보기(이미지·제목·설명) 확인.
 4. 검색 유입 키워드: `연말정산 계산기`, `연말정산 막차`, `연금저축 IRP 세액공제 계산`, `연말정산 미리보기` — 시즌(9~1월)에 맞춰 콘텐츠(FAQ·기준표)를 갱신.
+
+---
+
+## 3-1. PWA (홈 화면에 추가 · 오프라인)
+
+- `manifest.webmanifest`: `name` 연말정산 막차 계산기 / `short_name` 막차계산기 / `start_url`·`scope` `./` / `display` standalone / `theme_color` `#121A2B` / `background_color` `#F6F7F9` / 아이콘 192·512·maskable 512.
+- `index.html` head: `<link rel="manifest">`, `apple-touch-icon`, PNG 파비콘 192, `theme-color`(라이트 `#121A2B` · 다크 `#0F172A`), iOS web-app 메타 4종.
+- `sw.js`: 프리캐시(`./`, `index.html`, `app.js`, `affiliates.js`, `manifest.webmanifest`, 아이콘, `app-icon.svg`) → `activate`에서 `year-calc-` 옛 캐시 삭제 → 페이지 이동은 네트워크 우선(오프라인이면 캐시된 `index.html`), 정적 자산은 캐시 우선 + 뒤에서 갱신. `assets/app.js` 끝에서 `./sw.js`를 조용히 등록(실패해도 앱은 그대로 동작).
+- **정적 파일을 바꿔 배포할 때**: `sw.js`의 `CACHE_VERSION`을 올리면 방문자 캐시가 새로 받아집니다. GitHub Pages `cache-control: max-age=600` 때문에 반영까지 최대 약 10분 걸릴 수 있습니다.
+- 로컬 확인: `python3 -m http.server 8080` 후 `http://localhost:8080/` → DevTools Application 탭 Manifest 오류 0·Service Worker 활성 → 네트워크 Offline 후 새로고침.
 
 ---
 

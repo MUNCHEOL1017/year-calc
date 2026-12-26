@@ -17,7 +17,7 @@
 window.AFFILIATE_SLOTS = {
   // true  = 켜진 슬롯이 없을 때 '준비 중' 자리표시 카드를 보여 준다 (레이아웃 미리보기용)
   // false = 켜진 슬롯이 없으면 제휴 영역과 고지 배너를 숨긴다 (실서비스 공개 시 권장)
-  SHOW_PLACEHOLDERS_WHEN_DISABLED: true,
+  SHOW_PLACEHOLDERS_WHEN_DISABLED: false,
 
   // 제휴 슬롯 영역 바로 위 필수 고지 문구 (표시광고법·공정위 추천보증 심사지침)
   DISCLOSURE: "이 영역의 제휴 링크를 통해 상품을 구매하거나 서비스를 신청하면, 이 사이트 운영자는 해당 사업자로부터 수수료를 지급받습니다.",
@@ -46,9 +46,9 @@ window.AFFILIATE_SLOTS = {
     {
       id: "hometown-gift",
       category: "고향사랑기부제 답례품 · 생활 제휴",
-      // 예: 위기브 · 쿠팡파트너스 — 지자체 답례품·생활용품 제휴
+      // 예: 쿠팡파트너스 — 지자체 답례품·생활용품 제휴
       title: "고향사랑기부제 답례품 둘러보기",
-      description: "지자체 답례품·생활용품 제휴 캠페인 자리입니다. (예: 위기브·쿠팡파트너스)",
+      description: "지자체 답례품·생활용품 제휴 캠페인 자리입니다.",
       cta: "답례품 보기",
       enabled: false,
       url: "https://REPLACE_WITH_CAMPAIGN_LINK.invalid/hometown-gift",
