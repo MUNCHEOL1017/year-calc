@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# 배포 주소: https://muncheol1017.github.io/year-calc/ (GitHub Pages)
-Sitemap: https://muncheol1017.github.io/year-calc/sitemap.xml
+# 배포 주소: https://tax.ojiraper.co.kr/ (GitHub Pages)
+Sitemap: https://tax.ojiraper.co.kr/sitemap.xml

@@ -25,17 +25,20 @@
     return Math.round(n).toLocaleString("ko-KR");
   }
 
+  // 지방소득세까지 포함한 절감액 (연금계좌 16.5%·13.2%와 같은 기준)
   function hometownCredit(amount) {
     if (amount <= 0) return 0;
-    if (amount <= 100000) return amount * (100 / 110);
-    if (amount <= 200000) return 100000 * (100 / 110) + (amount - 100000) * 0.44;
-    return 100000 * (100 / 110) + 100000 * 0.44 + (amount - 200000) * 0.165;
+    var a = Math.min(amount, 20000000); // 연간 기부 한도 2,000만 원
+    if (a <= 100000) return a;
+    if (a <= 200000) return 100000 + (a - 100000) * 0.44;
+    return 144000 + (a - 200000) * 0.165;
   }
 
   function kidsCredit(k) {
     if (k === "1") return 250000;
     if (k === "2") return 550000;
     if (k === "3") return 950000;
+    if (k === "4") return 1350000;
     return 0;
   }
 
@@ -62,7 +65,9 @@
     var totalAnnual = state.pension + state.irp;
     var isNone = state.house === "none";
     var hElig = Math.min(state.housing, 3000000);
-    var housingDeduct = isNone ? hElig * 0.4 : 0;
+    var housingOk = isNone && state.income !== "high"; // 총급여 7,000만 원 초과는 대상 아님
+    var housingOffReason = !isNone ? "주택 보유" : "총급여 7,000만 원 초과";
+    var housingDeduct = housingOk ? hElig * 0.4 : 0;
     var expectedSave = penSave + htCredit + familyCredit;
 
     var recs = [];
@@ -70,7 +75,7 @@
       var fillPension = Math.min(remain, Math.max(0, 6000000 - state.pension));
       var fillIrp = Math.max(0, remain - fillPension);
       if (fillPension > 0) {
-        recs.push({ t: "연금저축 우선 입금", s: "600만 한도 안 · 운용·인출 자유", v: "+" + won(fillPension) + "원", good: true });
+        recs.push({ t: "연금저축 우선 입금", s: "600만 한도 안 · 중간에 빼면 세금 있음", v: "+" + won(fillPension) + "원", good: true });
       }
       if (fillIrp > 0) {
         recs.push({ t: "개인형 IRP 추가 입금", s: "나머지 900만 한도 채우기", v: "+" + won(fillIrp) + "원", good: true });
@@ -81,7 +86,7 @@
     if (state.hometown < 100000) {
       recs.push({ t: "고향사랑기부제 10만 채우기", s: "전액 공제 + 3만 원 상당 답례품", v: "+" + won(100000 - state.hometown) + "원", good: false });
     }
-    if (isNone && state.housing < 3000000) {
+    if (housingOk && state.housing < 3000000) {
       recs.push({ t: "주택청약저축 추가 입금", s: "소득공제 40% 한도 300만", v: "+" + won(3000000 - state.housing) + "원", good: false });
     }
     if (familyCredit > 0) {
@@ -103,6 +108,8 @@
       extraSave: extraSave,
       totalAnnual: totalAnnual,
       isNone: isNone,
+      housingOk: housingOk,
+      housingOffReason: housingOffReason,
       hElig: hElig,
       housingDeduct: housingDeduct,
       expectedSave: expectedSave,
@@ -119,7 +126,7 @@
     if (state.pension >= 6000000) {
       steps.push({ n: 1, t: "연금저축 600만 원까지", d: "단독 한도 완료", v: "완료", done: true });
     } else if (fillPension > 0) {
-      steps.push({ n: 1, t: "연금저축 600만 원까지", d: "운용·인출이 비교적 유연해 먼저 채우기 유리", v: "+" + won(fillPension) + "원", done: false });
+      steps.push({ n: 1, t: "연금저축 600만 원까지", d: "IRP보다 중도 인출이 쉬운 편 (빼면 세금 있음)", v: "+" + won(fillPension) + "원", done: false });
     } else {
       steps.push({ n: 1, t: "연금저축 600만 원까지", d: "합산 900만 원 한도가 먼저 찼어요", v: "추가 없음", done: true });
     }
@@ -153,12 +160,12 @@
     } else if (state.hometown >= 100000) {
       steps.push({ n: 4, t: "고향사랑기부금", d: "10만 원까지 전액 공제 완료 · 20만 원까지는 초과분 44% 공제", v: "+" + won(200000 - state.hometown) + "원", done: false });
     } else {
-      steps.push({ n: 4, t: "고향사랑기부금", d: "10만 원까지 전액 공제(100/110) · 지금 세액공제 " + won(c.htCredit) + "원", v: "+" + won(100000 - state.hometown) + "원", done: false });
+      steps.push({ n: 4, t: "고향사랑기부금", d: "10만 원까지 전액 공제(지방소득세 포함) · 지금 세액공제 " + won(c.htCredit) + "원", v: "+" + won(100000 - state.hometown) + "원", done: false });
     }
 
     // ⑤ 주택청약 300만 (40% 소득공제, 무주택)
-    if (!c.isNone) {
-      steps.push({ n: 5, t: "주택청약 300만 원 (40% 소득공제)", d: "주택 보유 → 소득공제 제외", v: "해당 없음", done: true });
+    if (!c.housingOk) {
+      steps.push({ n: 5, t: "주택청약 300만 원 (40% 소득공제)", d: c.housingOffReason + " → 소득공제 제외", v: "해당 없음", done: true });
     } else if (state.housing >= 3000000) {
       steps.push({ n: 5, t: "주택청약 300만 원 (40% 소득공제)", d: "소득공제 " + won(c.hElig * 0.4) + "원 · 무주택확인서 제출", v: "완료", done: true });
     } else {
@@ -180,6 +187,7 @@
     "ISA 만기 60일 이내 연금계좌로 전환",
     "홈택스 연말정산 미리보기에서 결정세액 확인",
     "회사 제출 서류 준비",
+    "당분간 쓸 돈은 넣지 않기 — 연금저축·IRP는 중도 인출·해지 시 16.5% 과세",
   ];
   var CHECKLIST_TITLE = "마감 체크리스트 (12/30 오전까지)";
   var DISCLAIMER = "본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.";
@@ -208,7 +216,7 @@
 
   function familyDetail(state, c) {
     var parts = [];
-    if (c.kids > 0) parts.push("자녀 " + (state.kids === "3" ? "3명+" : state.kids + "명") + " " + won(c.kids) + "원");
+    if (c.kids > 0) parts.push("자녀 " + state.kids + "명" + " " + won(c.kids) + "원");
     if (c.marriage > 0) parts.push("혼인 " + won(c.marriage) + "원");
     if (c.birth > 0) parts.push("출산·입양 " + won(c.birth) + "원");
     return parts.length ? parts.join(" + ") : "해당 없음";
@@ -241,7 +249,7 @@
           '<div class="rp-stat"><div class="k">900만 한도까지 남은 금액</div><div class="v">' + won(c.remain) + "원</div></div>" +
           '<div class="rp-stat"><div class="k">추가 납입 시 더 아끼는 세금</div><div class="v">' + won(c.extraSave) + "원</div></div>" +
           '<div class="rp-stat wide"><div class="k">주택청약 소득공제</div><div class="v">' +
-            (c.isNone ? won(c.housingDeduct) + "원" : "해당 없음 (주택 보유)") +
+            (c.housingOk ? won(c.housingDeduct) + "원" : "해당 없음 (" + c.housingOffReason + ")") +
           '</div><div class="s">과세표준에서 차감되는 소득공제라 절감세액은 급여·세율에 따라 달라져요</div></div>' +
         "</div>" +
       "</section>" +
@@ -271,7 +279,7 @@
     lines.push("예상 총 세액공제: " + won(c.expectedSave) + "원");
     lines.push("900만 원 한도까지 남은 금액: " + won(c.remain) + "원");
     lines.push("추가 납입 시 더 아끼는 세금: " + won(c.extraSave) + "원");
-    lines.push("주택청약 소득공제: " + (c.isNone ? won(c.housingDeduct) + "원" : "해당 없음 (주택 보유)"));
+    lines.push("주택청약 소득공제: " + (c.housingOk ? won(c.housingDeduct) + "원" : "해당 없음 (" + c.housingOffReason + ")"));
     lines.push("");
     lines.push("배분 우선순위");
     steps.forEach(function (s) { lines.push(s.n + ". " + s.t + " — " + s.v + " (" + s.d + ")"); });
@@ -362,10 +370,10 @@
     $("badge-hometown").classList.toggle("done", state.hometown >= 100000);
     $("hint-hometown").textContent = "세액공제 " + won(c.htCredit) + "원";
 
-    var isNone = c.isNone;
-    $("wrap-housing").classList.toggle("disabled", !isNone);
-    $("housing").disabled = !isNone;
-    if (isNone) {
+    var housingOk = c.housingOk;
+    $("wrap-housing").classList.toggle("disabled", !housingOk);
+    $("housing").disabled = !housingOk;
+    if (housingOk) {
       setGauge("bar-housing", "bartxt-housing", state.housing, 3000000, "", false, 0);
       $("badge-housing").classList.toggle("done", state.housing >= 3000000);
       $("hint-housing-left").textContent = "총급여 7,000만 이하·무주택확인서 제출 시 40% 소득공제";
@@ -373,7 +381,7 @@
     } else {
       setGauge("bar-housing", "bartxt-housing", 0, 3000000, "제외", false, 0);
       $("badge-housing").classList.remove("done");
-      $("hint-housing-left").textContent = "주택 보유 중 → 소득공제 제외";
+      $("hint-housing-left").textContent = c.housingOffReason + " → 소득공제 제외";
       $("hint-housing").textContent = "소득공제 0원";
     }
 
@@ -670,7 +678,7 @@
         "국세청 · 소득세법 제50조·제59조의4(신용카드 등 사용금액 소득공제)", "부양가족 중복 불가");
     } else if (d.family === "dependents") {
       add(88, "인적공제 1인당 150만 원 + 자녀세액공제",
-        "부양가족은 1명당 150만 원(소득 100만 원 이하·나이 요건), 2006~2016년생 자녀는 1명 25만·2명 55만·3명 이상 95만 원(2017년생 제외).",
+        "부양가족은 1명당 150만 원(소득 100만 원 이하·나이 요건), 2006~2016년생 자녀는 1명 25만·2명 55만·3명 95만 원, 4명부터 1명당 40만 원 추가(2017년생 제외).",
         "국세청 · 소득세법 제50조·제59조의2(자녀세액공제)", "자녀 1명 25만~");
       add(62, "혼인·출산·입양 세액공제 해당 여부 확인",
         "2026년 혼인신고(생애 1회) 1인당 50만 원은 올해가 마지막, 올해 출산·입양은 첫째 30만·둘째 50만·셋째 이상 70만 원 — 해당되면 서류를 제출하세요.",
@@ -713,7 +721,7 @@
 
     // ⑥ 공통
     add(d.pension === "full" ? 70 : 64, "고향사랑기부금 10만 원 — 전액 세액공제 + 답례품",
-      "주민등록 주소지 외 지자체에 10만 원을 기부하면 전액(100/110) 세액공제와 3만 원 상당 답례품 — 10~20만 원 구간은 44%, 20만 원 초과분은 16.5% 공제.",
+      "주민등록 주소지 외 지자체에 10만 원을 기부하면 지방소득세를 포함해 전액 세액공제와 3만 원 상당 답례품 — 10~20만 원 구간은 44%, 20만 원 초과분은 16.5% 공제.",
       "행정안전부 고향사랑e음 · 조세특례제한법 제58조", "10만 원 → 10만 원 공제");
     add(35, "홈택스 연말정산 미리보기로 결정세액 확인",
       "공제를 끝까지 받으려면 결정세액이 있어야 해요 — 큰 금액을 넣기 전에 국세청 홈택스 '연말정산 미리보기'에서 예상 환급액을 확인하세요.",
@@ -786,7 +794,8 @@
   $("dx-apply").addEventListener("click", function () {
     var applied = [];
     if (diag.income) {
-      var inc = diag.income === "le55" ? "low" : "high";
+      // "5,500만~1.2억" 은 7,000만 이하인지 알 수 없어, 이미 고른 값이 없으면 제외 쪽으로 둔다
+      var inc = diag.income === "le55" ? "low" : (diag.income === "le120" && state.income === "mid" ? "mid" : "high");
       state.income = inc; saveVal("income", inc); applied.push("총급여 구간");
     }
     if (diag.housing) {
@@ -799,7 +808,9 @@
     }
     syncInputs();
     render();
-    toast(applied.join("·") + "를 계산기에 적용했어요");
+    toast(diag.income === "le120" && state.income === "high"
+      ? "적용했어요. 총급여 7,000만 이하라면 '5,500~7,000만'을 눌러 주세요"
+      : applied.join("·") + "를 계산기에 적용했어요");
     var calcCard = $("calc-card");
     if (calcCard && typeof calcCard.scrollIntoView === "function") {
       calcCard.scrollIntoView({ behavior: "smooth", block: "start" });
