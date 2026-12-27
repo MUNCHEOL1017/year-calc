@@ -61,8 +61,9 @@
     var birth = birthCredit(state.birth);
     var familyCredit = kids + marriage + birth;
     var penSave = (totalElig + isaAdd) * rate;
-    var extraSave = remain * rate;
     var totalAnnual = state.pension + state.irp;
+    var fillable = Math.min(remain, Math.max(0, 18000000 - totalAnnual)); // 연간 납입 한도 1,800만
+    var extraSave = fillable * rate;
     var isNone = state.house === "none";
     var hElig = Math.min(state.housing, 3000000);
     var housingOk = isNone && state.income !== "high"; // 총급여 7,000만 원 초과는 대상 아님
@@ -71,9 +72,11 @@
     var expectedSave = penSave + htCredit + familyCredit;
 
     var recs = [];
-    if (remain > 0) {
-      var fillPension = Math.min(remain, Math.max(0, 6000000 - state.pension));
-      var fillIrp = Math.max(0, remain - fillPension);
+    if (remain > 0 && fillable === 0) {
+      recs.push({ t: "올해 납입 한도 1,800만 원 도달", s: "연금저축·IRP에 더 넣을 수 없어요", v: "추가 없음", good: false });
+    } else if (remain > 0) {
+      var fillPension = Math.min(fillable, Math.max(0, 6000000 - state.pension));
+      var fillIrp = Math.max(0, fillable - fillPension);
       if (fillPension > 0) {
         recs.push({ t: "연금저축 우선 입금", s: "600만 한도 안 · 중간에 빼면 세금 있음", v: "+" + won(fillPension) + "원", good: true });
       }
@@ -87,7 +90,7 @@
       recs.push({ t: "고향사랑기부제 10만 채우기", s: "전액 공제 + 3만 원 상당 답례품", v: "+" + won(100000 - state.hometown) + "원", good: false });
     }
     if (housingOk && state.housing < 3000000) {
-      recs.push({ t: "주택청약저축 추가 입금", s: "소득공제 40% 한도 300만", v: "+" + won(3000000 - state.housing) + "원", good: false });
+      recs.push({ t: "주택청약저축 추가 입금", s: "무주택 세대주(배우자)만 · 소득공제 40%", v: "+" + won(3000000 - state.housing) + "원", good: false });
     }
     if (familyCredit > 0) {
       recs.push({ t: "가족·혼인·출산 정액 세액공제 반영", s: "자녀(9세+·2017년생 제외)·혼인·출산", v: "+" + won(familyCredit) + "원", good: true });
@@ -98,6 +101,7 @@
       penElig: penElig,
       totalElig: totalElig,
       remain: remain,
+      fillable: fillable,
       isaAdd: isaAdd,
       htCredit: htCredit,
       kids: kids,
@@ -122,21 +126,23 @@
 
     // ① 연금저축 600만까지
     var roomPension = Math.max(0, 6000000 - state.pension);
-    var fillPension = c.remain > 0 ? Math.min(c.remain, roomPension) : 0;
+    var fillPension = c.fillable > 0 ? Math.min(c.fillable, roomPension) : 0;
     if (state.pension >= 6000000) {
       steps.push({ n: 1, t: "연금저축 600만 원까지", d: "단독 한도 완료", v: "완료", done: true });
     } else if (fillPension > 0) {
       steps.push({ n: 1, t: "연금저축 600만 원까지", d: "IRP보다 중도 인출이 쉬운 편 (빼면 세금 있음)", v: "+" + won(fillPension) + "원", done: false });
     } else {
-      steps.push({ n: 1, t: "연금저축 600만 원까지", d: "합산 900만 원 한도가 먼저 찼어요", v: "추가 없음", done: true });
+      steps.push({ n: 1, t: "연금저축 600만 원까지", d: c.remain > 0 ? "연간 납입 한도 1,800만 원에 도달했어요" : "합산 900만 원 한도가 먼저 찼어요", v: "추가 없음", done: true });
     }
 
     // ② IRP로 합산 900만까지
-    var fillIrp = Math.max(0, c.remain - fillPension);
+    var fillIrp = Math.max(0, c.fillable - fillPension);
     if (c.remain === 0) {
       steps.push({ n: 2, t: "IRP로 합산 900만 원까지", d: "연금계좌 세액공제 한도 완료", v: "완료", done: true });
     } else if (fillIrp > 0) {
       steps.push({ n: 2, t: "IRP로 합산 900만 원까지", d: "연금저축을 채운 뒤 남은 한도", v: "+" + won(fillIrp) + "원", done: false });
+    } else if (c.fillable < c.remain && fillPension === 0) {
+      steps.push({ n: 2, t: "IRP로 합산 900만 원까지", d: "연간 납입 한도 1,800만 원에 도달했어요", v: "추가 없음", done: true });
     } else {
       steps.push({ n: 2, t: "IRP로 합산 900만 원까지", d: "연금저축만으로 900만 원 한도를 채울 수 있어요", v: "IRP 추가 없음", done: true });
     }
@@ -172,7 +178,7 @@
       steps.push({
         n: 5,
         t: "주택청약 300만 원 (40% 소득공제)",
-        d: "무주택·총급여 7,000만 이하·무주택확인서 제출 시 40% 소득공제 (지금 " + won(c.hElig * 0.4) + "원)",
+        d: "무주택 세대주(배우자)·총급여 7,000만 이하·무주택확인서 제출 시 40% 소득공제 (지금 " + won(c.hElig * 0.4) + "원)",
         v: "+" + won(3000000 - state.housing) + "원",
         done: false,
       });
@@ -376,7 +382,7 @@
     if (housingOk) {
       setGauge("bar-housing", "bartxt-housing", state.housing, 3000000, "", false, 0);
       $("badge-housing").classList.toggle("done", state.housing >= 3000000);
-      $("hint-housing-left").textContent = "총급여 7,000만 이하·무주택확인서 제출 시 40% 소득공제";
+      $("hint-housing-left").textContent = "무주택 세대주(배우자)·총급여 7,000만 이하·확인서 제출 시 40% 공제";
       $("hint-housing").textContent = "소득공제 " + won(c.hElig * 0.4) + "원";
     } else {
       setGauge("bar-housing", "bartxt-housing", 0, 3000000, "제외", false, 0);
@@ -394,13 +400,13 @@
     var notice = $("cap-notice");
     if (c.totalAnnual > 18000000) {
       notice.className = "notice danger";
-      notice.innerHTML = "주의: 연금저축+IRP 올해 총 납입액이 <strong>" + won(c.totalAnnual) + "원</strong>으로 연간 한도 <strong>1,800만 원</strong>을 초과했어요.";
+      notice.innerHTML = "주의: 연금저축+IRP 올해 총 납입액이 <strong>" + won(c.totalAnnual) + "원</strong>으로 연간 한도 <strong>1,800만 원</strong>을 초과했어요. 예상 <strong>결정세액</strong>이 작으면 공제를 다 못 받을 수 있어요.";
     } else if (c.totalAnnual > 9000000) {
       notice.className = "notice";
-      notice.innerHTML = "연간 총 납입액 <strong>" + won(c.totalAnnual) + "원</strong> (한도 1,800만 이내). 900만 초과분은 세액공제 대상이 아니며, 인출 시 비과세 처리 확인이 필요합니다.";
+      notice.innerHTML = "연간 총 납입액 <strong>" + won(c.totalAnnual) + "원</strong> (한도 1,800만 이내). 900만 초과분은 세액공제 대상이 아니며, 인출 시 비과세 처리 확인이 필요합니다. 예상 <strong>결정세액</strong>이 작으면 공제를 다 못 받을 수 있어요.";
     } else if (c.remain === 0) {
       notice.className = "notice ok";
-      notice.innerHTML = "연금계좌 세액공제 한도 900만 원을 딱 채우셨어요! <strong>12/30(수) 오전</strong>까지 입금 처리됐는지만 확인하세요.";
+      notice.innerHTML = "연금계좌 세액공제 한도 900만 원을 딱 채우셨어요! <strong>12/30(수) 오전</strong>까지 입금 처리됐는지 확인하세요. 예상 <strong>결정세액</strong>이 작으면 공제를 다 못 받을 수 있어요.";
     } else {
       notice.className = "notice";
       notice.innerHTML = "예상 <strong>결정세액</strong>이 작으면 공제를 끝까지 못 받을 수 있어요. 큰 금액 입금 전 국세청 홈택스 <strong>연말정산 미리보기</strong>에서 확인하세요.";
@@ -675,7 +681,7 @@
     } else if (d.family === "dual") {
       add(85, "부부 인적공제는 한 사람만 · 신용카드는 문턱 낮은 쪽으로 몰아주기",
         "부양가족 기본공제(1명당 150만 원)는 소득 높은 배우자에게 몰아주는 게 유리하고, 신용카드 소득공제는 명의자별로 따로 계산돼 총급여 25% 문턱을 넘기 쉬운 쪽(보통 소득이 낮은 배우자)에게 몰아주면 유리할 수 있어요.",
-        "국세청 · 소득세법 제50조·제59조의4(신용카드 등 사용금액 소득공제)", "부양가족 중복 불가");
+        "국세청 · 소득세법 제50조 · 조세특례제한법 제126조의2(신용카드 등 사용금액 소득공제)", "부양가족 중복 불가");
     } else if (d.family === "dependents") {
       add(88, "인적공제 1인당 150만 원 + 자녀세액공제",
         "부양가족은 1명당 150만 원(소득 100만 원 이하·나이 요건), 2006~2016년생 자녀는 1명 25만·2명 55만·3명 95만 원, 4명부터 1명당 40만 원 추가(2017년생 제외).",

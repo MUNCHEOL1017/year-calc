@@ -13,7 +13,7 @@ var CACHE_PREFIX = "year-calc-";
 var PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./assets/app.js",
+  "./assets/app.v3.js",
   "./assets/app-icon.svg",
   "./config/affiliates.js",
   "./manifest.webmanifest",
