@@ -182,6 +182,15 @@
     "회사 제출 서류 준비",
   ];
   var CHECKLIST_TITLE = "마감 체크리스트 (12/30 오전까지)";
+  var MISSED_TITLE = "놓친 돈 더 챙기기";
+  var MISSED_PILL = "공식 기관 안내 · 광고 아님";
+  var MISSED_SUMMARY = [
+    "놓친 돈 더 챙기기 (공식 사이트에서 직접 진행)",
+    "- 카드포인트 현금화: 어카운트인포 https://www.payinfo.or.kr/ (내카드 한눈에 → 포인트현금화) · 여신금융협회 https://www.cardpoint.or.kr/",
+    "- 숨은·휴면계좌 해지·잔고이전: 어카운트인포 내계좌 한눈에 (만 19세 이상 내국인·소액 비활동성 계좌 대상, 조건·제한 있음)",
+    "- 카드포인트는 포인트 유형·카드사 정책에 따라 현금화 가능 여부·최소 금액이 다를 수 있고, 계좌 해지 시 연결된 자동이체·카드가 중단될 수 있음",
+    "- 본 사이트는 공식 기관과 무관하며 로그인·개인정보를 수집하지 않습니다.",
+  ];
   var DISCLAIMER = "본 계산 결과는 참고용 추정치이며 법률·세무·회계 자문이 아닙니다. 실제 연말정산 환급·공제액은 국세청 홈택스 자료와 세무사·공인회계사 등 전문 상담사를 통해 최종 확인하시길 권장하며, 본 서비스 이용 및 계산 결과를 근거로 한 결정과 손해에 대해 운영자는 법적·세무적·회계적 책임을 지지 않습니다.";
   var CHK_PREFIX = "yt2_chk_";
 
@@ -233,6 +242,16 @@
         "<span>" + esc(t) + "</span></label>";
     }).join("");
 
+    // 「놓친 돈 더 챙기기」 카드 — index.html의 #missed-money-card 본문을 그대로 재사용(문구 1곳 관리)
+    var cpContent = $("cp-content");
+    var missedHtml = cpContent ? (
+      '<section class="rp-card cp-card" aria-labelledby="rp-cp-title">' +
+        '<div class="cp-head"><h2 class="card-title" id="rp-cp-title">' + esc(MISSED_TITLE) + '</h2>' +
+        '<span class="cp-pill">' + esc(MISSED_PILL) + "</span></div>" +
+        cpContent.innerHTML +
+      "</section>"
+    ) : "";
+
     return '' +
       '<section class="rp-summary" aria-label="예상 절세 요약">' +
         "<div><p class=\"k\">예상 총 세액공제 (가족 포함)</p>" +
@@ -261,6 +280,7 @@
         '<h2 class="card-title">' + esc(CHECKLIST_TITLE) + "</h2>" +
         '<div class="rp-check-list">' + checksHtml + "</div>" +
       "</section>" +
+      missedHtml +
       '<p class="rp-disclaimer">' + esc(DISCLAIMER) + "</p>";
   }
 
@@ -278,6 +298,8 @@
     lines.push("");
     lines.push(CHECKLIST_TITLE);
     CHECKLIST.forEach(function (t) { lines.push("- " + t); });
+    lines.push("");
+    MISSED_SUMMARY.forEach(function (t) { lines.push(t); });
     lines.push("");
     lines.push(DISCLAIMER);
     return lines.join("\n");

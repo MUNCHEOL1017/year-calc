@@ -442,6 +442,42 @@
   .dx-reset-btn { background: var(--fill); color: var(--quiet); }
   .dx-apply-btn:active, .dx-reset-btn:active { transform: scale(.98); }
   .dx-disclaimer { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+
+  /* ── 💳 놓친 돈 더 챙기기 — 공식 기관 안내 (광고·제휴 아님 · 로그인/개인정보 수집 없음) ── */
+  .cp-card { gap: 12px; }
+  .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cp-pill {
+    font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg);
+    padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .cp-sub { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+  .cp-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cp-item { display: flex; align-items: flex-start; gap: 10px; background: var(--fill); border-radius: 14px; padding: 12px 13px; }
+  .cp-num {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 999px; background: var(--key); color: var(--on-key);
+    font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .cp-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cp-t { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+  .cp-d { font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .cp-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (min-width: 520px) { .cp-actions { grid-template-columns: 1fr 1fr; } }
+  .cp-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px;
+    padding: 10px 14px; border-radius: 14px; background: var(--blue-bg); color: var(--blue);
+    text-decoration: none; transition: transform 120ms ease-out;
+  }
+  .cp-link:active { transform: scale(.985); }
+  .cp-link-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cp-link-t { font-size: 14px; font-weight: 800; line-height: 1.35; }
+  .cp-link-s { font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--quiet); }
+  .cp-link-arrow { flex: 0 0 auto; font-size: 16px; font-weight: 800; }
+  .cp-notes {
+    margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--fill); list-style: none;
+    display: flex; flex-direction: column; gap: 4px; font-size: 11px; line-height: 1.5; color: var(--quiet);
+  }
+  .cp-notes li { display: flex; gap: 6px; align-items: flex-start; }
+  .cp-notes li::before { content: "·"; flex: 0 0 auto; font-weight: 800; }
 </style>
 
 <!-- 구조화 데이터 (JSON-LD) — 화면에 보이는 FAQ 문답과 같은 내용 -->
@@ -775,6 +811,54 @@
     </div>
     <p class="report-desc">내 조건 기준으로 남은 한도를 어디에 먼저 넣을지, 12/30 전에 무엇을 확인할지 정리해 드려요.</p>
     <button type="button" class="report-open-btn" id="report-btn">절세 리포트 보기</button>
+  </section>
+
+  <!-- ══ 💳 놓친 돈 더 챙기기 — 공식 기관 안내 (광고·제휴 아님 · 로그인/개인정보 수집 없음) ══ -->
+  <section class="card cp-card" id="missed-money-card" aria-labelledby="cp-title">
+    <div class="cp-head">
+      <h2 class="card-title" id="cp-title">놓친 돈 더 챙기기</h2>
+      <span class="cp-pill">공식 기관 안내 · 광고 아님</span>
+    </div>
+    <div id="cp-content">
+      <p class="cp-sub">연말정산과 별개로, 잊고 있는 카드포인트와 오래 안 쓴 계좌 잔액도 공식 사이트에서 직접 확인해 보세요.</p>
+      <ol class="cp-list">
+        <li class="cp-item">
+          <span class="cp-num" aria-hidden="true">1</span>
+          <div class="cp-body">
+            <span class="cp-t">카드포인트 현금화</span>
+            <span class="cp-d">여러 카드사 포인트를 한 번에 조회해 본인 계좌로 입금 신청 — 어카운트인포 ‘내카드 한눈에 → 포인트현금화’, 여신금융협회 ‘카드포인트 통합조회’</span>
+          </div>
+        </li>
+        <li class="cp-item">
+          <span class="cp-num" aria-hidden="true">2</span>
+          <div class="cp-body">
+            <span class="cp-t">숨은·휴면계좌 해지 및 잔고이전</span>
+            <span class="cp-d">어카운트인포 ‘내계좌 한눈에’에서 본인 명의 계좌를 한 번에 조회하고, 소액 비활동성 계좌는 해지해 잔액을 본인 계좌로 이전 신청</span>
+          </div>
+        </li>
+      </ol>
+      <div class="cp-actions">
+        <a class="cp-link" href="https://www.payinfo.or.kr/" target="_blank" rel="noopener noreferrer">
+          <span class="cp-link-body">
+            <span class="cp-link-t">어카운트인포 열기</span>
+            <span class="cp-link-s">금융결제원 · payinfo.or.kr</span>
+          </span>
+          <span class="cp-link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="cp-link" href="https://www.cardpoint.or.kr/" target="_blank" rel="noopener noreferrer">
+          <span class="cp-link-body">
+            <span class="cp-link-t">카드포인트 통합조회 열기</span>
+            <span class="cp-link-s">여신금융협회 · cardpoint.or.kr</span>
+          </span>
+          <span class="cp-link-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <ul class="cp-notes">
+        <li>카드포인트는 포인트 유형(전환 불가 제휴포인트 등)·카드사 정책에 따라 현금화 가능 여부와 최소 금액이 다를 수 있어요.</li>
+        <li>휴면계좌 해지·잔고이전: 만 19세 이상 내국인 · 소액 비활동성 계좌(최종 입출금일·만기일부터 1년 초과, 잔고 100만 원 이하) 대상, 마이너스통장·세금우대·청약 등 제외, 평일 영업시간 등 이용시간 제한. 해지 시 자동이체·카드 중단, 신청 후 취소 불가.</li>
+        <li>본 사이트는 공식 기관과 무관하며 로그인·개인정보를 수집하지 않습니다. 실제 조회·입금·해지 신청은 공식 사이트/앱에서 본인이 직접 진행합니다.</li>
+      </ul>
+    </div>
   </section>
 
   <!-- 2026 기준 요약 (SEO 본문) -->
