@@ -2,7 +2,7 @@
 
 검색(SEO) 유입을 받는 **독립 정적 웹사이트** 버전입니다. 앱인토스 미니앱 빌드(`build/apps-in-toss-yearend-calc/`)와는 **완전히 분리**되어 있으며, 앱인토스 정책(광고는 앱인토스 SDK만·제휴 링크 금지)의 영향을 받지 않는 자체 도메인용 패키지입니다.
 
-- 구성: 정적 HTML 1장 + `assets/app.v3.js`(계산·리포트·제휴 슬롯 렌더) + `config/affiliates.js`(제휴 슬롯 설정)
+- 구성: 정적 HTML 1장 + `assets/app.v4.js`(계산·리포트·제휴 슬롯 렌더) + `config/affiliates.js`(제휴 슬롯 설정)
 - 계산 로직·문구·`localStorage` 키(`yt2_*`)·디자인은 프로토타입(`mini-apps/yearend-limit-calc/index.html`)과 앱인토스 빌드와 **동일**
 - 웹 버전의 「절세 리포트」는 **무료**(광고 잠금 없음 — 앱 버전의 리워드 구조와 무관)
 - 외부 요청 0 (CDN·폰트·분석 스크립트 없음) · 개인정보 수집 없음 · 로그인 없음
@@ -18,7 +18,7 @@ web-yearend-calc/
 ├── config/
 │   └── affiliates.js        # ★ 제휴 슬롯 설정 (window.AFFILIATE_SLOTS) — 기본 전부 비활성 + .invalid 자리표시 URL
 ├── assets/
-│   ├── app.v3.js               # 계산 로직 + 절세 리포트 + 제휴 슬롯 렌더 + 복사/공유
+│   ├── app.v4.js               # 계산 로직 + 절세 리포트 + 제휴 슬롯 렌더 + 복사/공유
 │   ├── app-icon.svg         # 파비콘 (짙은 네이비 + 12/30 + 게이지 막대)
 │   └── og-image.png         # OG 이미지 1200×600 (SNS·검색 미리보기)
 ├── manifest.webmanifest   # PWA 매니페스트 (설치 가능 · standalone · 테마 #121A2B)
@@ -46,7 +46,7 @@ python3 -m http.server 8080      # → http://localhost:8080/
 
 ## 2. 제휴(CPA·CPS) 슬롯 — 3분 교체 방법
 
-제휴 링크는 **지금 하나도 켜져 있지 않습니다.** `config/affiliates.js` 의 3개 슬롯은 모두 `enabled: false` 이고 `url` 은 `https://REPLACE_WITH_CAMPAIGN_LINK.invalid/...` 자리표시 주소입니다. 이 주소는 `app.v3.js` 가 링크로 렌더하지 않을 뿐 아니라, `SHOW_PLACEHOLDERS_WHEN_DISABLED: false` 라서 **켜진 링크가 0개인 동안에는 제휴 영역·고지 배너·푸터 제휴 안내가 화면에 나오지 않습니다**. 실수로 가짜 주소가 노출될 일이 없습니다.
+제휴 링크는 **지금 하나도 켜져 있지 않습니다.** `config/affiliates.js` 의 3개 슬롯은 모두 `enabled: false` 이고 `url` 은 `https://REPLACE_WITH_CAMPAIGN_LINK.invalid/...` 자리표시 주소입니다. 이 주소는 `app.v4.js` 가 링크로 렌더하지 않을 뿐 아니라, `SHOW_PLACEHOLDERS_WHEN_DISABLED: false` 라서 **켜진 링크가 0개인 동안에는 제휴 영역·고지 배너·푸터 제휴 안내가 화면에 나오지 않습니다**. 실수로 가짜 주소가 노출될 일이 없습니다.
 
 ### 3분 교체 순서
 
@@ -65,7 +65,7 @@ python3 -m http.server 8080      # → http://localhost:8080/
    제목·설명·버튼 문구(`title` · `description` · `cta`)도 캠페인에 맞게 바꿀 수 있다.
 3. 파일을 저장하고 다시 배포한다. 끝.
 
-### 동작 규칙 (`assets/app.v3.js`)
+### 동작 규칙 (`assets/app.v4.js`)
 
 | 상황 | 화면 |
 | --- | --- |
@@ -134,7 +134,7 @@ python3 -m http.server 8080      # → http://localhost:8080/
 
 - `manifest.webmanifest`: `name` 연말정산 막차 계산기 / `short_name` 막차계산기 / `start_url`·`scope` `./` / `display` standalone / `theme_color` `#121A2B` / `background_color` `#F6F7F9` / 아이콘 192·512·maskable 512.
 - `index.html` head: `<link rel="manifest">`, `apple-touch-icon`, PNG 파비콘 192, `theme-color`(라이트 `#121A2B` · 다크 `#0F172A`), iOS web-app 메타 4종.
-- `sw.js`: 프리캐시(`./`, `index.html`, `app.v3.js`, `affiliates.js`, `manifest.webmanifest`, 아이콘, `app-icon.svg`) → `activate`에서 `year-calc-` 옛 캐시 삭제 → 페이지 이동은 네트워크 우선(오프라인이면 캐시된 `index.html`), 정적 자산은 캐시 우선 + 뒤에서 갱신. `assets/app.v3.js` 끝에서 `./sw.js`를 조용히 등록(실패해도 앱은 그대로 동작).
+- `sw.js`: 프리캐시(`./`, `index.html`, `app.v4.js`, `affiliates.js`, `manifest.webmanifest`, 아이콘, `app-icon.svg`) → `activate`에서 `year-calc-` 옛 캐시 삭제 → 페이지 이동은 네트워크 우선(오프라인이면 캐시된 `index.html`), 정적 자산은 캐시 우선 + 뒤에서 갱신. `assets/app.v4.js` 끝에서 `./sw.js`를 조용히 등록(실패해도 앱은 그대로 동작).
 - **정적 파일을 바꿔 배포할 때**: `sw.js`의 `CACHE_VERSION`을 올리면 방문자 캐시가 새로 받아집니다. GitHub Pages `cache-control: max-age=600` 때문에 반영까지 최대 약 10분 걸릴 수 있습니다.
 - 로컬 확인: `python3 -m http.server 8080` 후 `http://localhost:8080/` → DevTools Application 탭 Manifest 오류 0·Service Worker 활성 → 네트워크 Offline 후 새로고침.
 
