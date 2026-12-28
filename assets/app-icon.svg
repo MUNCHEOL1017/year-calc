@@ -7,8 +7,8 @@
   </defs>
   <!-- 배경: 짙은 네이비 단색 (모서리 둥글게 X · 투명 배경 X · 사람 얼굴 X) -->
   <rect width="1024" height="1024" fill="#121A2B"/>
-  <!-- 막차 날짜 -->
-  <text x="512" y="500" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif" font-size="286" font-weight="800" fill="#FFFFFF" letter-spacing="-10">12/30</text>
+  <!-- 이름 -->
+  <text x="512" y="500" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif" font-size="286" font-weight="800" fill="#FFFFFF" letter-spacing="-10">막차</text>
   <!-- 게이지 막대: 파랑 → 초록 -->
   <rect x="112" y="620" width="800" height="96" rx="48" fill="#FFFFFF" fill-opacity="0.16"/>
   <rect x="112" y="620" width="620" height="96" rx="48" fill="url(#gauge)"/>
