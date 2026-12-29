@@ -40,7 +40,7 @@ window.AFFILIATE_SLOTS = {
       title: "연말정산에 맞는 카드·연금 혜택 확인",
       description: "신용카드·연금계좌 관련 제휴 캠페인 자리입니다. (예: 링크프라이스)",
       cta: "혜택 확인하기",
-      enabled: false,
+      enabled: true,
       url: "https://REPLACE_WITH_CAMPAIGN_LINK.invalid/card-pension",
     },
     {
