@@ -50,8 +50,8 @@ window.AFFILIATE_SLOTS = {
       title: "고향사랑기부제 답례품 둘러보기",
       description: "지자체 답례품·생활용품 제휴 캠페인 자리입니다.",
       cta: "답례품 보기",
-      enabled: false,
-      url: "https://REPLACE_WITH_CAMPAIGN_LINK.invalid/hometown-gift",
+      enabled: true,
+      url: "https://link.coupang.com/a/jRHwUdLhcG",
     },
   ],
 };
