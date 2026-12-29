@@ -511,8 +511,9 @@
   <p class="lead">총급여 구간을 고르고 2026년에 넣은 금액을 입력하면, 연금저축·IRP 900만 원 한도까지 남은 금액과 예상 세액공제를 바로 계산합니다. ISA 전환·고향사랑기부금·주택청약도 함께 볼 수 있어요. 로그인 없이 쓰는 무료 참고용 계산기입니다.</p>
 
   <section class="hero" aria-live="polite">
-    <p class="hero-label" id="hero-label">연금계좌 세액공제(900만 한도)까지 남은 금액</p>
-    <p class="hero-num"><span id="hero-remain">9,000,000</span><span class="unit">원</span></p>
+    <p class="hero-label" id="hero-label">2026년 연금저축·IRP 세액공제 되는 납입 한도 (환급액이 아니에요)</p>
+    <p class="hero-num"><span id="hero-remain">최대 900만 </span><span class="unit">원</span></p>
+    <p class="hero-label" id="hero-guide">연금저축만으로는 600만 원까지예요. 아래에 2026년에 넣은 금액을 적으면 남은 한도가 나와요.</p>
     <div class="gauge hero-gauge">
       <div class="gauge-fill" id="hero-bar"></div>
       <div class="gauge-text" id="hero-bar-text">
@@ -526,12 +527,13 @@
         <div class="v" id="hero-total-save">0원</div>
       </div>
       <div class="hero-stat">
-        <div class="k" id="hero-extra-label">추가 납입 시 예상 절세액</div>
+        <div class="k" id="hero-extra-label">900만 원을 다 채우면 줄어드는 세금 (최대 · 16.5% 기준)</div>
         <div class="v" id="hero-extra-save">1,485,000원</div>
       </div>
     </div>
   </section>
 
+  <p class="notice" id="deadline-box" hidden></p>
   <p class="notice danger" id="isa-warn" role="alert" hidden></p>
   <p class="hero-disclaimer" id="hero-disclaimer">세무 자문이 아닌 참고용 추정치예요. 낼 세금(결정세액)이 적으면 실제 환급은 더 적을 수 있어요.</p>
 
@@ -896,6 +898,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./config/affiliates.js"></script>
-<script src="./assets/app.v5.js"></script>
+<script src="./assets/app.v6.js"></script>
 </body>
 </html>

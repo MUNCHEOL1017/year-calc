@@ -6,14 +6,14 @@
  *               정적 자산은 캐시 우선 + 뒤에서 조용히 최신본으로 갱신
  *  · 정적 파일을 바꿔 배포할 때는 CACHE_VERSION 숫자를 올린다.
  */
-var CACHE_VERSION = "v6";
+var CACHE_VERSION = "v7";
 var CACHE_NAME = "year-calc-" + CACHE_VERSION;
 var CACHE_PREFIX = "year-calc-";
 
 var PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./assets/app.v5.js",
+  "./assets/app.v6.js",
   "./assets/app-icon.svg",
   "./config/affiliates.js",
   "./manifest.webmanifest",
